@@ -75,7 +75,7 @@ aside h2{font-size:1.3rem}
 .mrow .qq{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 .mrow button{all:unset;cursor:pointer;color:var(--muted);padding:0 4px}
 .mrow button:hover{color:var(--warn)}
-.tot{display:grid;gap:4px;margin-top:12px;padding-top:10px;border-top:2px solid var(--ink);font-size:.85rem}.tot div{display:flex;justify-content:space-between;gap:8px}.tot b{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-weight:500}.tot .big{font-size:1rem;color:var(--accent)}.tot .big b{font-weight:600}
+.tot{display:grid;gap:4px;margin-top:12px;padding-top:10px;border-top:2px solid var(--ink);font-size:.85rem}.tot div{display:flex;justify-content:space-between;gap:8px}.tot b{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-weight:500}.tot .big{font-size:1rem;color:var(--accent)}.tot .big b{font-weight:600}.tot .n{color:var(--muted);font-size:.75rem}
 #confirm{margin-top:8px;font-size:.82rem}
 #toast{min-height:1.2em;font-size:.8rem;color:var(--accent);margin-top:6px}
 textarea{width:100%;height:120px;margin-top:8px;font-family:var(--f-mono);font-size:.75rem;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
@@ -99,6 +99,9 @@ textarea{width:100%;height:120px;margin-top:8px;font-family:var(--f-mono);font-s
     <aside><div class="panel">
       <h2>Métré du projet</h2>
       <div id="metre"></div>
+      <details open><summary>Encadrement et étude</summary><div class="fields" id="encf"></div>
+      <p class="lead" style="margin:10px 0 0">Compté une seule fois pour tout le projet. Jours vides : durée calculée d'après les heures des ouvriers. Architecte d'intérieur : total des heures du projet (étude, plans, suivi). Taux indicatifs, à remplacer par les vôtres.</p></details>
+      <div id="total"></div>
       <div class="actions">
         <button class="btn ghost" id="copy">Copier pour Excel</button>
         <button class="btn danger" id="clear">Vider</button>
@@ -118,6 +121,10 @@ function panneaux(L,l,pl,pw,ov){
   const n=(a,b)=>a<=b?1:C((a-ov)/(b-ov)-1e-9);
   return Math.min(n(L,pl)*n(l,pw),n(L,pw)*n(l,pl));
 }
+// Pièce rectangulaire (peinture, plafonnage) : murs, plafond ou les deux ; rd = rendements dans cet ordre
+const FPIECE=[["L","Longueur de la pièce",4,"m"],["l","Largeur de la pièce",3,"m"],["H","Hauteur",2.5,"m"],["o","Ouvertures",3.5,"m²"]];
+const PIECE=rd=>[["Murs et plafond",1,1],["Murs seuls",1,0],["Plafond seul",0,1]].map(([n,mu,pf],i)=>({g:"Pièce",n,mu,pf,rd:rd[i]}));
+const surfPiece=(v,t)=>t.mu*Math.max(0,2*(v.L+v.l)*v.H-v.o)+t.pf*v.L*v.l;
 const M={
 dalle:{name:"Dalle en béton",lead:"Dalle armée coulée sur place. Le treillis est calculé selon la géométrie réelle de la pièce, recouvrement compris.",
  f:[["L","Longueur",2.02,"m"],["l","Largeur",1.33,"m"],["e","Épaisseur",7,"cm"]],
@@ -190,11 +197,84 @@ cellulaire:{name:"Bloc cellulaire",lead:"Maçonnerie collée à joint mince. Vé
  p:[["bl","Bloc : longueur",60,"cm"],["bh","Bloc : hauteur",25,"cm"],["m","Marge de casse",5,"%"],["co","Colle (valeur indicative)",20,"kg/m³ maçonnerie"],["cs","Sac de colle",25,"kg"]],
  c(v){const S=Math.max(0,v.L*v.H-v.o),n=C(S/(v.bl*v.bh/1e4)*(1+v.m/100)-1e-9),k=S*v.e/100*v.co;
   return {S,rows:[["Surface nette",S,"m²",""],["Blocs",n,"u",fmt(1e4/(v.bl*v.bh))+" blocs/m²",1],["Volume maçonné",S*v.e/100,"m³",""],["Colle",k,"kg",sacs(k,v.cs)+" sacs",1]],
-  note:"Ratio de colle indicatif : remplacez-le par celui de la fiche technique du bloc utilisé."}}}
+  note:"Ratio de colle indicatif : remplacez-le par celui de la fiche technique du bloc utilisé."}}},
+peinture:{name:"Peinture",lead:"Peinture intérieure des murs et du plafond d'une pièce, primaire compris.",
+ tl:"Surfaces à peindre",types:PIECE([0.25,0.22,0.3]),
+ f:FPIECE,
+ p:[["n","Couches de peinture",2,""],["re","Rendement peinture, par couche",10,"m²/L"],["np","Couches de primaire",1,""],["rp","Rendement primaire, par couche",10,"m²/L"],["m","Marge de perte",10,"%"],["po","Pot de peinture",10,"L"],["pp","Pot de primaire",10,"L"],["ru","Ruban : longueur du rouleau",50,"m"]],
+ c(v,t){const S=surfPiece(v,t),li=S*v.n/v.re*(1+v.m/100),pr=S*v.np/v.rp*(1+v.m/100),rb=2*(v.L+v.l);
+  return {S,rows:[["Surface à peindre",S,"m²","ouvertures déduites des murs"],["Peinture",li,"L",fmt(v.n)+" couche(s), marge incluse",1],["Pots de peinture",C(li/v.po-1e-9),"u","pots de "+fmt(v.po)+" L"],["Primaire",pr,"L",fmt(v.np)+" couche(s), marge incluse",1],["Pots de primaire",C(pr/v.pp-1e-9),"u","pots de "+fmt(v.pp)+" L"],["Ruban de masquage",C(rb/v.ru-1e-9),"rouleaux",fmt(rb)+" m de pourtour, châssis non compris"]],
+  note:"Un plafonnage neuf absorbe davantage. Reprenez le rendement indiqué sur le pot."}}},
+plafonnage:{name:"Plafonnage",lead:"Enduit de plâtre projeté ou manuel sur murs et plafond, avec primaire et cornières.",
+ tl:"Surfaces à plafonner",types:PIECE([0.5,0.45,0.6]),
+ f:[...FPIECE,["an","Arêtes à protéger",10,"m"]],
+ p:[["e","Épaisseur moyenne",10,"mm"],["co","Plâtre (indicatif)",1,"kg/m² par mm"],["m","Marge de perte",10,"%"],["sk","Sac de plâtre",25,"kg"],["pr","Primaire d'accrochage (indicatif)",0.3,"kg/m²"],["cb","Cornière : longueur",3,"m"]],
+ c(v,t){const S=surfPiece(v,t),k=S*v.e*v.co*(1+v.m/100);
+  return {S,rows:[["Surface à plafonner",S,"m²","ouvertures déduites des murs"],["Plâtre",k,"kg","marge incluse",1],["Sacs de plâtre",sacs(k,v.sk),"u","sacs de "+fmt(v.sk)+" kg",1],["Primaire d'accrochage",S*v.pr,"kg",""],["Cornières",C(v.an/v.cb-1e-9),"barres",fmt(v.an)+" m d'arêtes"]],
+  note:"Les ébrasements (retours de fenêtres et de portes) ne sont pas comptés. Consommation de plâtre à vérifier sur la fiche du fabricant."}}},
+gyproc:{name:"Gyproc",lead:"Plaques de plâtre sur ossature métallique ou collées : cloison, doublage ou plafond.",
+ tl:"Type d'ouvrage",types:[
+  {g:"Murs",n:"Cloison sur ossature (2 faces)",k:"c",fa:2,rd:1.1},
+  {g:"Murs",n:"Doublage sur ossature (1 face)",k:"d",fa:1,rd:0.7},
+  {g:"Murs",n:"Doublage collé au mur",k:"g",fa:1,rd:0.45},
+  {g:"Plafond",n:"Plafond suspendu",k:"p",fa:1,rd:0.9,en:50}],
+ f:[["L","Longueur",4,"m"],["H","Hauteur (plafond : largeur)",2.5,"m"],["o","Ouvertures",1.8,"m²"]],
+ p:[["n","Couches de plaques par face",1,""],["pl","Plaque : longueur",2.6,"m"],["pw","Plaque : largeur",1.2,"m"],["m","Marge de chute",10,"%"],["en","Entraxe des montants ou profils",60,"cm"],["pb","Profil : longueur de barre",3,"m"],["su","Entraxe des suspentes (plafond)",0.9,"m"],["vi","Vis par m² de plaque",15,"u"],["en2","Enduit à joints",0.35,"kg/m²"],["ba","Bande à joints",1.5,"m/m²"],["co","Mortier adhésif (collé)",5,"kg/m²"]],
+ td:t=>t.en?{en:t.en}:{},
+ c(v,t){const S=Math.max(0,v.L*v.H-v.o),A=S*t.fa,Sp=A*v.n*(1+v.m/100),li=C(v.L/(v.en/100)-1e-9)+1;
+  // Barres pour q longueurs de x m : plusieurs longueurs par barre si possible, sinon barres raboutées
+  const barres=(q,x)=>x<=v.pb?C(q/Math.floor(v.pb/x+1e-9)-1e-9):C(q*x/v.pb-1e-9);
+  const rows=[["Surface nette",S,"m²",""],["Plaques",C(Sp/(v.pl*v.pw)-1e-9),"u",fmt(v.pl)+" × "+fmt(v.pw)+" m, "+fmt(Sp)+" m² chute incluse",1]];
+  if(t.k==="c"||t.k==="d")rows.push(["Rails (sol et plafond)",C(2*v.L/v.pb-1e-9),"barres",fmt(2*v.L)+" m",1],["Montants",barres(li,v.H),"barres",li+" montants de "+fmt(v.H)+" m",1],["Isolant dans l'ossature",S*(1+v.m/100),"m²","si prévu"],["Bande résiliente",2*(v.L+v.H),"m","pourtour"]);
+  if(t.k==="p")rows.push(["Profils de rive",C(2*(v.L+v.H)/v.pb-1e-9),"barres",fmt(2*(v.L+v.H))+" m",1],["Profils porteurs",barres(li,v.H),"barres",li+" lignes de "+fmt(v.H)+" m",1],["Suspentes",li*(C(v.H/v.su-1e-9)+1),"u",""]);
+  if(t.k==="g")rows.push(["Mortier adhésif",S*v.co,"kg",sacs(S*v.co)+" sacs de 25 kg",1]);else rows.push(["Vis",C(A*v.n*v.vi-1e-9),"u","fixation des plaques"]);
+  rows.push(["Enduit à joints",A*v.en2,"kg",sacs(A*v.en2)+" sacs de 25 kg"],["Bande à joints",A*v.ba,"m",""]);
+  const notes=[];
+  if(t.k==="c"||t.k==="d"){if(v.o>0)notes.push("Ajoutez les montants et rails de renfort autour des portes et fenêtres.");if(v.H>v.pl)notes.push("Le mur est plus haut que la plaque : prévoyez des joints horizontaux ou des plaques plus longues.")}
+  if(t.k==="p")notes.push("Ouvertures : trémies ou trappes. Entraxes et charge admissible selon la fiche du système.");
+  return {S,rows,note:notes.join(" ")}}},
+isolation:{name:"Isolation",lead:"Panneaux isolants pour mur, sol ou toiture, avec la résistance thermique obtenue.",
+ tl:"Isolant",types:[
+  {g:"Panneaux rigides",n:"PUR / PIR",la:0.022,a:120,b:60,rd:0.25},
+  {g:"Panneaux rigides",n:"Polystyrène expansé (EPS)",la:0.032,a:100,b:50,rd:0.25},
+  {g:"Panneaux rigides",n:"Polystyrène extrudé (XPS)",la:0.034,a:125,b:60,rd:0.25},
+  {g:"Laines et fibres",n:"Laine de verre",la:0.035,a:135,b:60,rd:0.2},
+  {g:"Laines et fibres",n:"Laine de roche",la:0.035,a:120,b:60,rd:0.22},
+  {g:"Laines et fibres",n:"Fibre de bois",la:0.038,a:122,b:58,rd:0.25}],
+ f:[["L","Longueur",5,"m"],["l","Largeur ou hauteur",3,"m"],["o","Ouvertures",0,"m²"],["e","Épaisseur par couche",10,"cm"]],
+ p:[["n","Nombre de couches",1,""],["la","Lambda (indicatif)",0.022,"W/mK"],["a","Panneau : longueur",120,"cm"],["b","Panneau : largeur",60,"cm"],["m","Marge de chute",8,"%"],["pv","Marge pare-vapeur",15,"%"]],
+ td:t=>({la:t.la,a:t.a,b:t.b}),
+ c(v,t){const S=Math.max(0,v.L*v.l-v.o),Si=S*v.n*(1+v.m/100);
+  return {S,moBase:S*v.n,rows:[["Surface nette",S,"m²",""],["Isolant à commander",Si,"m²",fmt(v.n)+" couche(s), chute incluse",1],["Panneaux",C(Si/(v.a*v.b/1e4)-1e-9),"u",fmt(v.a)+" × "+fmt(v.b)+" cm",1],["Volume d'isolant",Si*v.e/100,"m³",""],["Résistance thermique R",v.e/100*v.n/v.la,"m²K/W","isolant seul"],["Pare-vapeur",S*(1+v.pv/100),"m²","si prévu, recouvrements inclus"]],
+  note:"Lambda et format varient selon la marque : reprenez ceux de la fiche technique, surtout pour un dossier PEB."}}},
+demolition:{name:"Démolition",lead:"Démolition ou dépose, avec volume de gravats, poids et conteneurs à prévoir.",
+ tl:"Élément à démolir",types:[
+  {g:"Murs et cloisons",n:"Cloison en plaques de plâtre",e:10,de:0.25,fo2:1.6,rd:0.35},
+  {g:"Murs et cloisons",n:"Mur en briques ou blocs",e:14,de:1.6,fo2:1.5,rd:1},
+  {g:"Murs et cloisons",n:"Plafonnage à décaper",e:1.5,de:1.3,fo2:1.4,rd:0.4},
+  {g:"Sols",n:"Carrelage et mortier de pose",e:3,de:2,fo2:1.4,rd:0.5},
+  {g:"Sols",n:"Chape",e:6,de:2,fo2:1.4,rd:0.6},
+  {g:"Sols",n:"Parquet, stratifié ou vinyle",e:1.5,de:0.7,fo2:1.6,rd:0.15},
+  {g:"Structure et plafonds",n:"Béton armé (dalle ou mur)",e:12,de:2.4,fo2:1.5,rd:2.5},
+  {g:"Structure et plafonds",n:"Faux plafond",e:5,de:0.3,fo2:1.6,rd:0.3}],
+ defT:1,
+ f:[["L","Longueur",4,"m"],["l","Hauteur ou largeur",2.5,"m"],["o","Ouvertures",0,"m²"],["e","Épaisseur",14,"cm"]],
+ p:[["de","Masse volumique",1.6,"t/m³"],["fo2","Coefficient de foisonnement",1.5,""],["ca","Conteneur : volume",6,"m³"],["ch","Conteneur : charge maximale",8,"t"]],
+ td:t=>({e:t.e,de:t.de,fo2:t.fo2}),
+ c(v){const S=Math.max(0,v.L*v.l-v.o),V=S*v.e/100,G=V*v.fo2,Q=V*v.de;
+  return {S,rows:[["Surface",S,"m²",""],["Volume en place",V,"m³",""],["Gravats à évacuer",G,"m³","volume foisonné",1],["Masse",Q,"t","",1],["Conteneurs",C(Math.max(G/v.ca,Q/v.ch)-1e-9),"u",Q/v.ch>G/v.ca?"limité par le poids":"limité par le volume"],["Sacs à gravats",sacs(Q*1000),"u","si évacuation en sacs de 25 kg"]],
+  note:"Avant de démolir : faites vérifier la présence d'amiante dans un bâtiment ancien, et demandez l'avis d'un ingénieur en stabilité pour tout élément porteur."}}},
+terrassement:{name:"Terrassement",lead:"Déblai en pleine masse et évacuation des terres, foisonnement compris.",
+ tl:"Méthode",types:[{g:"Déblai",n:"Mini-pelle",rd:0.3},{g:"Déblai",n:"À la main",rd:2.5}],
+ f:[["L","Longueur",5,"m"],["l","Largeur",3,"m"],["e","Profondeur",40,"cm"]],
+ p:[["fo2","Coefficient de foisonnement",1.25,""],["de","Terre en place",1.8,"t/m³"],["ca","Camion ou conteneur",8,"m³"]],
+ c(v){const S=v.L*v.l,V=S*v.e/100;
+  return {S,moBase:V,rows:[["Surface",S,"m²",""],["Volume en place",V,"m³","",1],["Volume à évacuer",V*v.fo2,"m³","terre foisonnée",1],["Masse",V*v.de,"t",""],["Voyages",C(V*v.fo2/v.ca-1e-9),"u",fmt(v.ca)+" m³ par voyage ; vérifiez aussi la charge utile"]],
+  note:v.e>=120?"À partir de 1,20 m de profondeur, prévoyez un talutage ou un blindage de la fouille.":""}}}
 };
-const order=["dalle","chape","briques","bloc","papier","sol","roofing","stabilise","carrelage","cellulaire"];
+const order=["demolition","terrassement","dalle","chape","briques","bloc","cellulaire","roofing","isolation","gyproc","plafonnage","peinture","papier","carrelage","sol","stabilise"];
 // Rendements indicatifs (heures par m², pour une équipe qualifiée) : à ajuster selon vos propres chantiers
-const MO={dalle:[1,"m²"],chape:[0.6,"m²"],briques:[1.3,"m²"],papier:[0.35,"m²"],sol:[0.4,"m²"],roofing:[0.35,"m² de membrane"],stabilise:[0.3,"m²"],carrelage:[1.2,"m²"],cellulaire:[0.8,"m²"],bloc:[0.75,"m²"]};
+const MO={dalle:[1,"m²"],chape:[0.6,"m²"],briques:[1.3,"m²"],papier:[0.35,"m²"],sol:[0.4,"m²"],roofing:[0.35,"m² de membrane"],stabilise:[0.3,"m²"],carrelage:[1.2,"m²"],cellulaire:[0.8,"m²"],bloc:[0.75,"m²"],peinture:[0.25,"m²"],plafonnage:[0.5,"m²"],gyproc:[1.1,"m²"],isolation:[0.25,"m² par couche"],terrassement:[0.3,"m³"],demolition:[1,"m²"]};
 const GD={taux:55,ouv:1,hj:8,tva:6};
 const eur=v=>Number.isFinite(v)?v.toLocaleString('fr-BE',{minimumFractionDigits:2,maximumFractionDigits:2})+" €":"—";
 const store={get(k,d){try{const s=localStorage.getItem(k);return s?JSON.parse(s):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -204,16 +284,16 @@ const nav=document.getElementById("nav"),main=document.getElementById("main");
 order.forEach(k=>{const b=document.createElement("button");b.textContent=M[k].name;b.dataset.k=k;b.onclick=()=>{cur=k;store.set("mlc-cur",k);render()};nav.appendChild(b)});
 const num=x=>Number.isFinite(x);
 function getT(k){const m=M[k];if(!m.types)return null;const i=vals[k]?.t;return m.types[num(i)&&m.types[i]?i:(m.defT??0)]}
-function getV(k){const m=M[k],v={},t=getT(k),td=t&&m.td?m.td(t):{};[...m.f,...m.p].forEach(([id,,d])=>{const x=vals[k]?.[id];v[id]=num(x)?x:(id in td?td[id]:d)});
-  v.rd=num(vals[k]?.rd)?vals[k].rd:(t?.rd??MO[k][0]); v.fo=num(vals[k]?.fo)?vals[k].fo:2; return v}
-function getG(){const g={};for(const k in GD){const x=vals._g?.[k];g[k]=num(x)?x:GD[k]}return g}
+function getV(k){const m=M[k],v={},t=getT(k),td=t&&m.td?m.td(t):{};[...m.f,...m.p].forEach(([id,,d])=>{const x=vals[k]?.[id];v[id]=x??(id in td?td[id]:d)});
+  v.rd=vals[k]?.rd??t?.rd??MO[k][0]; v.fo=vals[k]?.fo??2; return v}
+function getG(){const g={};for(const k in GD){const x=vals._g?.[k];g[k]=x??GD[k]}return g}
 function field([id,lab,,u],k,v,scope){return `<label for="${k}-${id}">${lab}<span class="inp"><input id="${k}-${id}" data-id="${id}" data-scope="${scope||""}" inputmode="decimal" value="${String(v[id]).replace('.',',')}">${u?`<span>${u}</span>`:""}</span></label>`}
 let last=null;
 function render(){
   nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",b.dataset.k===cur));
   const m=M[cur],v=getV(cur),g=getG();
   main.innerHTML=`<h2>${m.name}</h2><p class="lead">${m.lead}</p>
-  ${m.types?`<label for="${cur}-type" style="margin-bottom:12px">Type de bloc<span class="inp"><select id="${cur}-type">${[...new Set(m.types.map(t=>t.g))].map(g=>`<optgroup label="${g}">${m.types.map((t,i)=>t.g===g?`<option value="${i}"${t===getT(cur)?" selected":""}>${t.n}</option>`:"").join("")}</optgroup>`).join("")}</select></span></label>`:""}
+  ${m.types?`<label for="${cur}-type" style="margin-bottom:12px">${m.tl??"Type de bloc"}<span class="inp"><select id="${cur}-type">${[...new Set(m.types.map(t=>t.g))].map(g=>`<optgroup label="${g}">${m.types.map((t,i)=>t.g===g?`<option value="${i}"${t===getT(cur)?" selected":""}>${t.n}</option>`:"").join("")}</optgroup>`).join("")}</select></span></label>`:""}
   <div class="fields">${m.f.map(f=>field(f,cur,v)).join("")}</div>
   <details><summary>Hypothèses et ratios</summary><div class="fields">${m.p.map(f=>field(f,cur,v)).join("")}</div>
   <div class="actions"><button class="btn ghost" id="reset">Revenir aux valeurs par défaut</button></div></details>
@@ -228,7 +308,7 @@ function render(){
   <div class="res" id="res"></div>
   <div class="actions"><button class="btn" id="add">Ajouter au métré</button></div>`;
   main.querySelectorAll("input").forEach(i=>i.addEventListener("input",()=>{const x=parseFloat(i.value.replace(",","."));const key=i.dataset.scope==="g"?"_g":cur;(vals[key]??={})[i.dataset.id]=num(x)?x:NaN;store.set("mlc-vals",vals);results();if(i.dataset.scope==="g")drawMetre()}));
-  const sel=document.getElementById(cur+"-type");if(sel)sel.onchange=()=>{const keep={};["L","H","o"].forEach(k=>{if(vals[cur]?.[k]!==undefined)keep[k]=vals[cur][k]});vals[cur]={...keep,t:+sel.value};store.set("mlc-vals",vals);render()};
+  const sel=document.getElementById(cur+"-type");if(sel)sel.onchange=()=>{const keep={},td=m.td?.(m.types[+sel.value])??{};M[cur].f.forEach(([k])=>{if(!(k in td)&&vals[cur]?.[k]!==undefined)keep[k]=vals[cur][k]});vals[cur]={...keep,t:+sel.value};store.set("mlc-vals",vals);render()};
   document.getElementById("reset").onclick=()=>{delete vals[cur];store.set("mlc-vals",vals);render()};
   document.getElementById("add").onclick=()=>{if(!last)return;last.rows.forEach(r=>metre.push({src:m.name+(m.types?" — "+getT(cur).n:""),lab:r[0],q:r[1],u:r[2],n:r[3],eur:0}));
     metre.push({src:m.name+(m.types?" — "+getT(cur).n:""),lab:"Main-d'œuvre",q:last.mo.h,u:"h",n:eur(last.mo.c)+" HTVA",eur:last.mo.c});
@@ -245,27 +325,43 @@ function results(){
   el.innerHTML=`<h3>Matériaux</h3><div class="tbl"><table>${head}<tbody>${r.rows.map(row).join("")}</tbody></table></div>${r.note?`<p class="note">${r.note}</p>`:""}
   <h3 style="margin-top:18px">Main-d'œuvre</h3><div class="tbl"><table>${head}<tbody>${mo.map(row).join("")}</tbody></table></div>`;
 }
+// Encadrement du projet : heures par jour de chantier × jours × taux
+const ED={j:NaN,ch:0,ct:60,gh:0,gt:70,ah:0,at:75};
+const EF=[["j","Jours de chantier","j"],["ch","Chef de chantier","h/jour"],["ct","Taux chef HTVA","€/h"],["gh","Gestionnaire","h/jour"],["gt","Taux gestionnaire HTVA","€/h"],["ah","Architecte d'intérieur","h total"],["at","Taux architecte HTVA","€/h"]];
+const heures=()=>metre.filter(r=>r.u==="h").reduce((a,r)=>a+r.q,0);
+function getE(){
+  const d={};for(const k in ED)d[k]=vals._e?.[k]??ED[k];
+  const g=getG(),z=x=>num(x)&&x>0?x:0,j=num(d.j)?z(d.j):(g.ouv>0&&g.hj>0?C(heures()/(g.ouv*g.hj)-1e-9):0);
+  const role=(lab,h,t)=>({lab,q:z(h)*j,eur:z(h)*j*z(t),n:fmt(z(h))+" h/jour × "+fmt(j)+" j à "+eur(z(t))+"/h",on:z(h)>0});
+  return {...d,jours:j,roles:[role("Chef de chantier",d.ch,d.ct),role("Gestionnaire de chantier",d.gh,d.gt),{lab:"Architecte d'intérieur",q:z(d.ah),eur:z(d.ah)*z(d.at),n:fmt(z(d.ah))+" h à "+eur(z(d.at))+"/h",on:z(d.ah)>0}].filter(r=>r.on)};
+}
+function drawEnc(){
+  const d=getE(),el=document.getElementById("encf");
+  el.innerHTML=EF.map(([id,lab,u])=>`<label for="e-${id}">${lab}<span class="inp"><input id="e-${id}" data-id="${id}" inputmode="decimal"${id==="j"?' placeholder="auto"':""} value="${num(d[id])?String(d[id]).replace(".",","):""}"><span>${u}</span></span></label>`).join("");
+  el.querySelectorAll("input").forEach(i=>i.addEventListener("input",()=>{(vals._e??={})[i.dataset.id]=parseFloat(i.value.replace(",","."));store.set("mlc-vals",vals);drawMetre()}));
+}
 function drawMetre(){
-  const el=document.getElementById("metre"),g=getG();
-  if(!metre.length){el.innerHTML='<p class="empty">Aucune ligne. Faites un calcul puis « Ajouter au métré » pour constituer la liste de commande et le temps de travail.</p>';return}
-  const H=metre.filter(r=>r.u==="h").reduce((a,r)=>a+r.q,0),E=metre.reduce((a,r)=>a+(r.eur||0),0),t=num(g.tva)?g.tva:0;
-  el.innerHTML=metre.map((r,i)=>`<div class="mrow"><span class="src">${r.src}</span><span>${r.lab}</span><span class="qq">${fmt(r.q)} ${r.u}</span><button aria-label="Retirer ${r.lab}" data-i="${i}">✕</button></div>`).join("")+
-   `<div class="tot"><div><span>Main-d'œuvre</span><b>${fmt(H)} h</b></div><div><span>Total HTVA</span><b>${eur(E)}</b></div><div><span>TVA ${fmt(t)} %</span><b>${eur(E*t/100)}</b></div><div class="big"><span>Total TVAC</span><b>${eur(E*(1+t/100))}</b></div></div>`;
+  const el=document.getElementById("metre"),tot=document.getElementById("total"),g=getG(),R=getE().roles;
+  el.innerHTML=metre.length?metre.map((r,i)=>`<div class="mrow"><span class="src">${r.src}</span><span>${r.lab}</span><span class="qq">${fmt(r.q)} ${r.u}</span><button aria-label="Retirer ${r.lab}" data-i="${i}">✕</button></div>`).join(""):'<p class="empty">Aucune ligne. Faites un calcul puis « Ajouter au métré » pour constituer la liste de commande et le temps de travail.</p>';
   el.querySelectorAll("button").forEach(b=>b.onclick=()=>{metre.splice(+b.dataset.i,1);store.set("mlc-metre",metre);drawMetre()});
+  if(!metre.length&&!R.length){tot.innerHTML="";return}
+  const E=metre.reduce((a,r)=>a+(r.eur||0),0),H=heures(),TE=R.reduce((a,r)=>a+r.eur,E),TH=R.reduce((a,r)=>a+r.q,H),t=num(g.tva)?g.tva:0;
+  const li=(lab,h,e)=>`<div><span>${lab} (${fmt(h)} h)</span><b>${eur(e)}</b></div>`;
+  tot.innerHTML=`<div class="tot">${li("Ouvriers",H,E)}${R.map(r=>li(r.lab,r.q,r.eur)+`<div class="n"><span>${r.n}</span></div>`).join("")}<div><span>Total des heures</span><b>${fmt(TH)} h</b></div><div><span>Total HTVA</span><b>${eur(TE)}</b></div><div><span>TVA ${fmt(t)} %</span><b>${eur(TE*t/100)}</b></div><div class="big"><span>Total TVAC</span><b>${eur(TE*(1+t/100))}</b></div></div>`;
 }
 function toast(t){const e=document.getElementById("toast");e.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>e.textContent="",3000)}
 document.getElementById("copy").onclick=()=>{
-  if(!metre.length){toast("Le métré est vide.");return}
+  const R=getE().roles.map(r=>({src:"Encadrement et étude",u:"h",...r}));if(!metre.length&&!R.length){toast("Le métré est vide.");return}
   const clean=s=>String(s).replace(/[  ]/g,"");
-  const txt=["Ouvrage\tPoste\tQuantité\tUnité\tDétail\tMontant HTVA (€)",...metre.map(r=>[r.src,r.lab,clean(fmt(r.q)),r.u,r.n,r.eur?clean(r.eur.toFixed(2).replace(".",",")):""].join("\t"))].join("\n");
+  const txt=["Ouvrage\tPoste\tQuantité\tUnité\tDétail\tMontant HTVA (€)",...[...metre,...R].map(r=>[r.src,r.lab,clean(fmt(r.q)),r.u,r.n,r.eur?clean(r.eur.toFixed(2).replace(".",",")):""].join("\t"))].join("\n");
   const fb=document.getElementById("fallback");
   const show=()=>{fb.hidden=false;fb.value=txt;fb.select();toast("Copie bloquée : sélectionnez le texte ci-dessous.")};
   if(navigator.clipboard?.writeText)navigator.clipboard.writeText(txt).then(()=>{toast("Copié. Collez dans Excel.");fb.hidden=true}).catch(show);else show();
 };
-document.getElementById("clear").onclick=()=>{if(metre.length)document.getElementById("confirm").hidden=false};
+document.getElementById("clear").onclick=()=>{if(metre.length||getE().roles.length)document.getElementById("confirm").hidden=false};
 document.getElementById("no").onclick=()=>document.getElementById("confirm").hidden=true;
-document.getElementById("yes").onclick=()=>{metre=[];store.set("mlc-metre",metre);drawMetre();document.getElementById("confirm").hidden=true;toast("Métré vidé.")};
-render();drawMetre();
+document.getElementById("yes").onclick=()=>{metre=[];store.set("mlc-metre",metre);if(vals._e){["j","ch","gh","ah"].forEach(k=>delete vals._e[k]);store.set("mlc-vals",vals)}drawEnc();drawMetre();document.getElementById("confirm").hidden=true;toast("Métré vidé.")};
+render();drawEnc();drawMetre();
 {const b=nav.querySelector('[aria-current="true"]');nav.scrollLeft=b.offsetLeft-nav.offsetLeft-16}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
