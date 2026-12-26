@@ -1,0 +1,273 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<title>Calculateur ML Chantier</title>
+<meta name="description" content="Calculateur de quantités, main-d'œuvre et coûts de chantier">
+<meta name="theme-color" content="#eef0ee" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#141a19" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="ML Chantier">
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout : rail de modules à gauche, plan de calcul au centre, métré cumulé à droite (empilé sur mobile) */
+:root{
+  --bg:#eef0ee; --surface:#ffffff; --ink:#1d2523; --muted:#5d6966; --line:#d3d9d6;
+  --accent:#1f4e79; --accent-soft:#e3ecf5; --warn:#8a5a00; --warn-soft:#fbf1dc;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141a19; --surface:#1c2422; --ink:#e4ebe8; --muted:#97a5a1; --line:#2f3a37;
+  --accent:#7fb2e5; --accent-soft:#1f3245; --warn:#f0c46b; --warn-soft:#3a2f17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141a19; --surface:#1c2422; --ink:#e4ebe8; --muted:#97a5a1; --line:#2f3a37;
+  --accent:#7fb2e5; --accent-soft:#1f3245; --warn:#f0c46b; --warn-soft:#3a2f17; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:16px;padding-block:20px 40px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:18px}
+h1{font-family:var(--f-display);font-weight:700;font-size:2.1rem;letter-spacing:.02em;text-transform:uppercase;margin:0;line-height:1}
+header p{margin:0;color:var(--muted);font-size:.85rem}
+.grid{display:grid;grid-template-columns:200px minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media (max-width:1050px){.grid{grid-template-columns:minmax(0,1fr)}}
+nav{display:flex;flex-direction:column;gap:2px}
+@media (max-width:1050px){nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}}
+nav button{all:unset;cursor:pointer;font-family:var(--f-display);font-weight:600;font-size:1.1rem;letter-spacing:.03em;text-transform:uppercase;padding:8px 12px;border-left:3px solid transparent;color:var(--muted);white-space:nowrap}
+nav button:hover{color:var(--ink)}
+nav button[aria-current="true"]{color:var(--accent);border-left-color:var(--accent);background:var(--surface)}
+@media (max-width:1050px){nav button{border-left:0;border-bottom:3px solid transparent}nav button[aria-current="true"]{border-bottom-color:var(--accent)}}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);padding:18px}
+h2{font-family:var(--f-display);font-weight:700;font-size:1.6rem;text-transform:uppercase;letter-spacing:.03em;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 16px;font-size:.9rem;max-width:65ch}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.inp{display:flex;align-items:center;border:1px solid var(--line);background:var(--bg)}
+.inp input{all:unset;flex:1;min-width:0;padding:8px 10px;font-family:var(--f-mono);font-size:1rem;color:var(--ink)}
+.inp select{all:unset;flex:1;min-width:0;padding:8px 10px;font-family:var(--f-body);font-size:.95rem;color:var(--ink);cursor:pointer;text-transform:none;letter-spacing:0}
+.inp span{padding-right:10px;font-family:var(--f-mono);font-size:.8rem;color:var(--muted);text-transform:none}
+details{margin-top:16px;border-top:1px dashed var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;font-size:.85rem;color:var(--accent)}
+details .fields{margin-top:12px}
+.res{margin-top:18px}
+.res h3{font-family:var(--f-display);font-size:1.15rem;text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--ink)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.q{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-weight:500}
+td.n{color:var(--muted);font-size:.8rem}
+tr.key td{background:var(--accent-soft)}
+.note{margin-top:12px;background:var(--warn-soft);color:var(--warn);padding:8px 12px;font-size:.82rem}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{cursor:pointer;font:600 .85rem var(--f-body);padding:8px 14px;border:1px solid var(--accent);background:var(--accent);color:var(--surface)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.danger{border-color:var(--warn);color:var(--warn);background:transparent}
+aside .panel{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+aside h2{font-size:1.3rem}
+.empty{color:var(--muted);font-size:.85rem;margin:8px 0}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:.85rem}
+.mrow .src{grid-column:1/-1;font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.mrow .qq{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.mrow button{all:unset;cursor:pointer;color:var(--muted);padding:0 4px}
+.mrow button:hover{color:var(--warn)}
+.tot{display:grid;gap:4px;margin-top:12px;padding-top:10px;border-top:2px solid var(--ink);font-size:.85rem}.tot div{display:flex;justify-content:space-between;gap:8px}.tot b{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-weight:500}.tot .big{font-size:1rem;color:var(--accent)}.tot .big b{font-weight:600}
+#confirm{margin-top:8px;font-size:.82rem}
+#toast{min-height:1.2em;font-size:.8rem;color:var(--accent);margin-top:6px}
+textarea{width:100%;height:120px;margin-top:8px;font-family:var(--f-mono);font-size:.75rem;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+/* GSM : message visible sans défiler, cibles tactiles plus grandes, pas de zoom automatique sur iPhone */
+@media (max-width:1050px){
+  #toast:not(:empty){position:fixed;z-index:10;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);margin:0;padding:12px 16px;background:var(--ink);color:var(--bg);font-size:.95rem;text-align:center}
+  .inp input,.inp select{font-size:16px;padding-block:11px}
+  .btn{padding:12px 16px}
+  .mrow button{padding:8px 12px}
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Calculateur chantier</h1>
+    <p>ML Design &amp; Construct — quantités, main-d'œuvre et coûts, ratios modifiables</p>
+  </header>
+  <div class="grid">
+    <nav id="nav" aria-label="Types de travaux"></nav>
+    <main class="panel" id="main"></main>
+    <aside><div class="panel">
+      <h2>Métré du projet</h2>
+      <div id="metre"></div>
+      <div class="actions">
+        <button class="btn ghost" id="copy">Copier pour Excel</button>
+        <button class="btn danger" id="clear">Vider</button>
+      </div>
+      <div id="confirm" hidden>Vider tout le métré ? <button class="btn danger" id="yes">Oui, vider</button> <button class="btn ghost" id="no">Annuler</button></div>
+      <div id="toast" role="status"></div>
+      <textarea id="fallback" hidden readonly aria-label="Texte à copier"></textarea>
+    </div></aside>
+  </div>
+</div>
+
+<script>
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('fr-BE',{minimumFractionDigits:0,maximumFractionDigits:d}):'—';
+const C=Math.ceil, sacs=(kg,s=25)=>C(kg/s-1e-9);
+// Panneaux nécessaires en tenant compte de la géométrie et du recouvrement
+function panneaux(L,l,pl,pw,ov){
+  const n=(a,b)=>a<=b?1:C((a-ov)/(b-ov)-1e-9);
+  return Math.min(n(L,pl)*n(l,pw),n(L,pw)*n(l,pl));
+}
+const M={
+dalle:{name:"Dalle en béton",lead:"Dalle armée coulée sur place. Le treillis est calculé selon la géométrie réelle de la pièce, recouvrement compris.",
+ f:[["L","Longueur",2.02,"m"],["l","Largeur",1.33,"m"],["e","Épaisseur",7,"cm"]],
+ p:[["m","Marge de perte",10,"%"],["ci","Ciment",350,"kg/m³"],["sa","Sable",800,"kg/m³"],["gr","Gravier 2/14",1000,"kg/m³"],["ec","Rapport eau/ciment",0.5,""],["pl","Panneau treillis : longueur",3,"m"],["pw","Panneau treillis : largeur",2,"m"],["ov","Recouvrement treillis",0.3,"m"],["kgm","Masse treillis",2.1,"kg/m²"],["cal","Cales",4.5,"u/m²"]],
+ c(v){const S=v.L*v.l,V0=S*v.e/100,V=V0*(1+v.m/100),ci=V*v.ci;
+  return {S,rows:[["Volume net",V0,"m³",""],["Volume à prévoir",V,"m³","marge incluse",1],["Béton prêt à l'emploi (commande)",C(V*4-1e-9)/4,"m³","arrondi au 0,25 m³"],["Ciment",ci,"kg",sacs(ci)+" sacs de 25 kg",1],["Sable",V*v.sa,"kg",sacs(V*v.sa)+" sacs de 25 kg"],["Gravier",V*v.gr,"kg",sacs(V*v.gr)+" sacs de 25 kg"],["Eau",ci*v.ec,"L",""],["Treillis",panneaux(v.L,v.l,v.pl,v.pw,v.ov),"panneaux",fmt(v.pl)+" × "+fmt(v.pw)+" m",1],["Treillis (masse)",panneaux(v.L,v.l,v.pl,v.pw,v.ov)*v.pl*v.pw*v.kgm,"kg",""],["Cales",C(S*v.cal-1e-9),"u","treillis à mi-épaisseur"]],
+  note:v.e<10?"Sous 10 cm, la dalle n'est pas portante : sur sol ou sur support existant uniquement.":""}}},
+chape:{name:"Chape",lead:"Chape ciment, adhérente ou flottante. Fibres en remplacement du treillis.",
+ f:[["L","Longueur",2.02,"m"],["l","Largeur",1.33,"m"],["e","Épaisseur",5,"cm"]],
+ p:[["m","Marge de perte",10,"%"],["ci","Ciment",300,"kg/m³"],["sa","Sable de chape",1750,"kg/m³"],["fi","Fibres polypropylène",0.8,"kg/m³"],["ec","Rapport eau/ciment",0.5,""]],
+ c(v){const S=v.L*v.l,V=S*v.e/100*(1+v.m/100),ci=V*v.ci;
+  return {S,rows:[["Volume à prévoir",V,"m³","marge incluse",1],["Ciment",ci,"kg",sacs(ci)+" sacs de 25 kg",1],["Sable de chape",V*v.sa,"kg",sacs(V*v.sa)+" sacs de 25 kg"],["Fibres",V*v.fi,"kg",""],["Eau",ci*v.ec,"L",""],["Bande périphérique",2*(v.L+v.l),"m","si chape flottante"]],
+  note:v.e<5?"Sur isolant, une chape flottante de moins de 5 cm risque de fissurer.":""}}},
+briques:{name:"Briques & ciment",lead:"Mur maçonné. Le mortier est calculé comme le volume du mur moins le volume des briques.",
+ f:[["L","Longueur du mur",4,"m"],["H","Hauteur",2.5,"m"],["o","Ouvertures",1.8,"m²"]],
+ p:[["m","Marge de casse",5,"%"],["bl","Brique : longueur",19,"cm"],["bh","Brique : hauteur",6.5,"cm"],["be","Brique : épaisseur",9,"cm"],["j","Joint",1,"cm"],["ci","Ciment",300,"kg/m³ mortier"],["sa","Sable",1600,"kg/m³ mortier"],["mm","Marge mortier",15,"%"]],
+ c(v){const S=Math.max(0,v.L*v.H-v.o),nb=S/((v.bl+v.j)*(v.bh+v.j)/1e4),vm=Math.max(0,S*v.be/100-nb*v.bl*v.bh*v.be/1e6)*(1+v.mm/100),n=C(nb*(1+v.m/100)-1e-9);
+  return {S,rows:[["Surface nette",S,"m²",""],["Briques",n,"u",fmt(nb/S,1)+" briques/m²",1],["Mortier",vm,"m³",fmt(vm*1000,0)+" L"],["Ciment",vm*v.ci,"kg",sacs(vm*v.ci)+" sacs de 25 kg",1],["Sable",vm*v.sa,"kg",sacs(vm*v.sa)+" sacs de 25 kg"]]}}},
+papier:{name:"Papier peint",lead:"Calcul par lés : le nombre de lés dépend du périmètre, celui par rouleau de la hauteur et du raccord.",
+ f:[["P","Périmètre de la pièce",14,"m"],["H","Hauteur",2.5,"m"],["o","Largeur des ouvertures",1.8,"m"]],
+ p:[["rw","Rouleau : largeur",0.53,"m"],["rl","Rouleau : longueur",10.05,"m"],["ra","Raccord",0,"cm"],["ex","Rouleaux de réserve",1,"u"],["cr","Rouleaux par paquet de colle",5,"u"]],
+ c(v){const les=C(Math.max(0,v.P-v.o*0.5)/v.rw-1e-9),lpr=Math.floor(v.rl/(v.H+v.ra/100)),r=lpr>0?C(les/lpr-1e-9)+v.ex:NaN;
+  return {S:v.P*v.H,rows:[["Lés nécessaires",les,"u","ouvertures comptées à moitié (retombées)"],["Lés par rouleau",lpr,"u",""],["Rouleaux",r,"u","réserve incluse",1],["Colle",C(r/v.cr-1e-9),"paquets",""]],
+  note:lpr<1?"La hauteur dépasse la longueur d'un rouleau.":""}}},
+sol:{name:"Sol",lead:"Parquet, stratifié ou vinyle clipsé, avec sous-couche et plinthes.",
+ f:[["L","Longueur",4.5,"m"],["l","Largeur",3.55,"m"],["po","Largeur des portes",0.9,"m"]],
+ p:[["m","Chute (5 % droit, 10–15 % diagonale)",7,"%"],["pq","m² par paquet",2.13,"m²"],["sc","Sous-couche : m² par rouleau",15,"m²"],["pb","Plinthe : longueur de barre",2.4,"m"],["pm","Marge plinthes",10,"%"]],
+ c(v){const S=v.L*v.l,Sp=S*(1+v.m/100),pl=Math.max(0,2*(v.L+v.l)-v.po)*(1+v.pm/100);
+  return {S,rows:[["Surface",S,"m²",""],["Surface à commander",Sp,"m²","chute incluse"],["Paquets",C(Sp/v.pq-1e-9),"u","",1],["Sous-couche",C(S*1.05/v.sc-1e-9),"rouleaux",""],["Plinthes",C(pl/v.pb-1e-9),"barres",fmt(pl)+" m"]]}}},
+roofing:{name:"Roofing",lead:"Étanchéité bitumineuse de toiture plate, relevés et recouvrements compris.",
+ f:[["S","Surface de toiture",25,"m²"],["P","Périmètre (relevés)",20,"m"]],
+ p:[["rh","Hauteur des relevés",0.2,"m"],["n","Nombre de couches",2,""],["rw","Rouleau : largeur",1,"m"],["rl","Rouleau : longueur",10,"m"],["ov","Recouvrement latéral",0.1,"m"],["m","Marge (recouvrements en about, découpes)",10,"%"],["pr","Primaire",0.3,"kg/m²"]],
+ c(v){const St=(v.S+v.P*v.rh)*v.n*(1+v.m/100),u=(v.rw-v.ov)*v.rl;
+  return {S:v.S,moBase:(v.S+v.P*v.rh)*v.n,rows:[["Surface à couvrir",v.S+v.P*v.rh,"m²","relevés inclus"],["Surface de membrane",St,"m²",v.n+" couche(s), marge incluse"],["Rouleaux",C(St/u-1e-9),"u",fmt(u)+" m² utiles par rouleau",1],["Primaire",(v.S+v.P*v.rh)*v.pr,"kg",""]]}}},
+stabilise:{name:"Stabilisé",lead:"Sable stabilisé au ciment, pour pose de pavés ou de dalles.",
+ f:[["L","Longueur",5,"m"],["l","Largeur",3,"m"],["e","Épaisseur compactée",5,"cm"]],
+ p:[["co","Coefficient de compactage",1.2,""],["ds","Sable meuble",1.55,"t/m³"],["ci","Ciment",150,"kg/m³ de sable"],["m","Marge",5,"%"]],
+ c(v){const S=v.L*v.l,Vs=S*v.e/100*v.co*(1+v.m/100);
+  return {S,rows:[["Volume compacté",S*v.e/100,"m³",""],["Sable",Vs*v.ds,"t",fmt(Vs)+" m³ meuble",1],["Ciment",Vs*v.ci,"kg",sacs(Vs*v.ci)+" sacs de 25 kg",1]]}}},
+carrelage:{name:"Carrelage",lead:"Carreaux, colle et joint. Le joint suit la formule des fabricants : (A + B) ÷ (A × B) × largeur × profondeur × densité.",
+ f:[["L","Longueur",2.02,"m"],["l","Largeur",1.33,"m"],["A","Carreau : longueur",600,"mm"],["B","Carreau : largeur",300,"mm"]],
+ p:[["m","Chute (10 % droit, 15 % diagonale)",10,"%"],["bx","m² par boîte",1.44,"m²"],["cl","Colle",5,"kg/m²"],["cs","Sac de colle",25,"kg"],["jw","Largeur du joint",3,"mm"],["jd","Profondeur du joint (≈ épaisseur carreau)",9,"mm"],["dj","Densité du joint",1.6,""],["js","Sac de joint",5,"kg"]],
+ c(v){const S=v.L*v.l,Sc=S*(1+v.m/100),jk=(v.A+v.B)/(v.A*v.B)*v.jw*v.jd*v.dj*S;
+  return {S,rows:[["Surface",S,"m²",""],["Carrelage à commander",Sc,"m²","chute incluse"],["Boîtes",C(Sc/v.bx-1e-9),"u","",1],["Colle",S*v.cl,"kg",sacs(S*v.cl,v.cs)+" sacs",1],["Joint",jk,"kg",sacs(jk,v.js)+" sacs de "+fmt(v.js)+" kg"]]}}},
+bloc:{name:"Bloc béton",lead:"Maçonnerie en blocs de béton : creux ou pleins posés au mortier, blocs à bancher remplis de béton, blocs rectifiés collés.",
+ types:(()=>{const T=[],r2=x=>Math.round(x*100)/100;
+  [9,12,14,19,24,29].forEach(e=>T.push({g:"Blocs creux (mortier)",n:"Bloc creux 39 × 19 × "+e+" cm",k:"m",bl:39,bh:19,e,cr:1.15,rd:r2(0.45+0.022*e)}));
+  [7,9,12,14,19,24,29].forEach(e=>T.push({g:"Blocs pleins (mortier)",n:"Bloc plein 39 × 19 × "+e+" cm",k:"m",bl:39,bh:19,e,cr:1,rd:r2(0.55+0.022*e)}));
+  [15,20,25,30].forEach(e=>T.push({g:"Blocs à bancher (béton)",n:"Bloc à bancher 50 × 20 × "+e+" cm",k:"b",bl:50,bh:20,e,br:Math.round(6.5*e),rd:r2(0.6+0.015*e)}));
+  [9,14,19,24].forEach(e=>T.push({g:"Blocs rectifiés (colle)",n:"Bloc rectifié collé 50 × 20 × "+e+" cm",k:"c",bl:50,bh:20,e,co:r2(0.18*e),rd:r2(0.3+0.016*e)}));
+  return T})(),
+ defT:2,
+ f:[["L","Longueur du mur",4,"m"],["H","Hauteur",2.5,"m"],["o","Ouvertures",1.8,"m²"]],
+ p:[["m","Marge de casse",5,"%"],["j","Joint de mortier",1,"cm"],["cr","Coefficient de remplissage des joints",1.15,""],["ci","Ciment",300,"kg/m³ mortier"],["sa","Sable",1600,"kg/m³ mortier"],["br","Béton de remplissage (indicatif)",130,"L/m²"],["co","Colle joint mince (indicatif)",2.5,"kg/m²"]],
+ td:t=>({cr:t.cr??1,br:t.br??130,co:t.co??2.5}),
+ c(v,t){const S=Math.max(0,v.L*v.H-v.o),jj=t.k==="m"?v.j:0,bpm=1e4/((t.bl+jj)*(t.bh+jj)),n=C(S*bpm*(1+v.m/100)-1e-9);
+  const rows=[["Surface nette",S,"m²",""],["Blocs",n,"u",fmt(bpm,2)+" blocs/m², casse incluse",1]];let note="";
+  if(t.k==="m"){const vm=S*(v.j/100)*(t.e/100)*(100/(t.bh+v.j)+bpm*t.bh/100)*v.cr;
+   rows.push(["Mortier",vm,"m³",fmt(vm*1000,0)+" L, soit "+fmt(vm*1000/Math.max(S,1e-9),0)+" L/m²"],["Ciment",vm*v.ci,"kg",sacs(vm*v.ci)+" sacs de 25 kg",1],["Sable",vm*v.sa,"kg",sacs(vm*v.sa)+" sacs de 25 kg"]);
+   if(t.k==="m"&&t.cr>1)note="Blocs creux : le coefficient de remplissage couvre le mortier qui tombe dans les alvéoles.";}
+  if(t.k==="b"){const vb=S*v.br/1000*(1+v.m/100);
+   rows.push(["Béton de remplissage",vb,"m³","arrondi commande : "+fmt(C(vb*4-1e-9)/4)+" m³",1]);
+   note="Premier rang posé au mortier. Armatures verticales et horizontales selon l'étude de stabilité. Le volume de remplissage varie selon le fabricant.";}
+  if(t.k==="c"){rows.push(["Colle joint mince",S*v.co,"kg",sacs(S*v.co)+" sacs de 25 kg",1]);
+   note="Premier rang posé au mortier pour régler le niveau. Consommation de colle à vérifier sur la fiche du fabricant.";}
+  return {S,rows,note}}},
+
+cellulaire:{name:"Bloc cellulaire",lead:"Maçonnerie collée à joint mince. Vérifiez la consommation de colle sur la fiche du fabricant.",
+ f:[["L","Longueur du mur",4,"m"],["H","Hauteur",2.5,"m"],["o","Ouvertures",1.8,"m²"],["e","Épaisseur du bloc",10,"cm"]],
+ p:[["bl","Bloc : longueur",60,"cm"],["bh","Bloc : hauteur",25,"cm"],["m","Marge de casse",5,"%"],["co","Colle (valeur indicative)",20,"kg/m³ maçonnerie"],["cs","Sac de colle",25,"kg"]],
+ c(v){const S=Math.max(0,v.L*v.H-v.o),n=C(S/(v.bl*v.bh/1e4)*(1+v.m/100)-1e-9),k=S*v.e/100*v.co;
+  return {S,rows:[["Surface nette",S,"m²",""],["Blocs",n,"u",fmt(1e4/(v.bl*v.bh))+" blocs/m²",1],["Volume maçonné",S*v.e/100,"m³",""],["Colle",k,"kg",sacs(k,v.cs)+" sacs",1]],
+  note:"Ratio de colle indicatif : remplacez-le par celui de la fiche technique du bloc utilisé."}}}
+};
+const order=["dalle","chape","briques","bloc","papier","sol","roofing","stabilise","carrelage","cellulaire"];
+// Rendements indicatifs (heures par m², pour une équipe qualifiée) : à ajuster selon vos propres chantiers
+const MO={dalle:[1,"m²"],chape:[0.6,"m²"],briques:[1.3,"m²"],papier:[0.35,"m²"],sol:[0.4,"m²"],roofing:[0.35,"m² de membrane"],stabilise:[0.3,"m²"],carrelage:[1.2,"m²"],cellulaire:[0.8,"m²"],bloc:[0.75,"m²"]};
+const GD={taux:55,ouv:1,hj:8,tva:6};
+const eur=v=>Number.isFinite(v)?v.toLocaleString('fr-BE',{minimumFractionDigits:2,maximumFractionDigits:2})+" €":"—";
+const store={get(k,d){try{const s=localStorage.getItem(k);return s?JSON.parse(s):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let vals=store.get("mlc-vals",{}), metre=store.get("mlc-metre",[]), cur=store.get("mlc-cur","dalle");
+if(!M[cur])cur="dalle";
+const nav=document.getElementById("nav"),main=document.getElementById("main");
+order.forEach(k=>{const b=document.createElement("button");b.textContent=M[k].name;b.dataset.k=k;b.onclick=()=>{cur=k;store.set("mlc-cur",k);render()};nav.appendChild(b)});
+const num=x=>Number.isFinite(x);
+function getT(k){const m=M[k];if(!m.types)return null;const i=vals[k]?.t;return m.types[num(i)&&m.types[i]?i:(m.defT??0)]}
+function getV(k){const m=M[k],v={},t=getT(k),td=t&&m.td?m.td(t):{};[...m.f,...m.p].forEach(([id,,d])=>{const x=vals[k]?.[id];v[id]=num(x)?x:(id in td?td[id]:d)});
+  v.rd=num(vals[k]?.rd)?vals[k].rd:(t?.rd??MO[k][0]); v.fo=num(vals[k]?.fo)?vals[k].fo:2; return v}
+function getG(){const g={};for(const k in GD){const x=vals._g?.[k];g[k]=num(x)?x:GD[k]}return g}
+function field([id,lab,,u],k,v,scope){return `<label for="${k}-${id}">${lab}<span class="inp"><input id="${k}-${id}" data-id="${id}" data-scope="${scope||""}" inputmode="decimal" value="${String(v[id]).replace('.',',')}">${u?`<span>${u}</span>`:""}</span></label>`}
+let last=null;
+function render(){
+  nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",b.dataset.k===cur));
+  const m=M[cur],v=getV(cur),g=getG();
+  main.innerHTML=`<h2>${m.name}</h2><p class="lead">${m.lead}</p>
+  ${m.types?`<label for="${cur}-type" style="margin-bottom:12px">Type de bloc<span class="inp"><select id="${cur}-type">${[...new Set(m.types.map(t=>t.g))].map(g=>`<optgroup label="${g}">${m.types.map((t,i)=>t.g===g?`<option value="${i}"${t===getT(cur)?" selected":""}>${t.n}</option>`:"").join("")}</optgroup>`).join("")}</select></span></label>`:""}
+  <div class="fields">${m.f.map(f=>field(f,cur,v)).join("")}</div>
+  <details><summary>Hypothèses et ratios</summary><div class="fields">${m.p.map(f=>field(f,cur,v)).join("")}</div>
+  <div class="actions"><button class="btn ghost" id="reset">Revenir aux valeurs par défaut</button></div></details>
+  <details open><summary>Main-d'œuvre</summary><div class="fields">
+   ${field(["rd","Rendement",0,"h/"+MO[cur][1]],cur,v)}
+   ${field(["fo","Préparation, nettoyage (forfait)",0,"h"],cur,v)}
+   ${field(["taux","Taux horaire HTVA",0,"€/h"],"g",g,"g")}
+   ${field(["ouv","Ouvriers sur chantier",0,""],"g",g,"g")}
+   ${field(["hj","Heures par jour",0,"h"],"g",g,"g")}
+   ${field(["tva","Taux de TVA",0,"%"],"g",g,"g")}
+  </div><p class="lead" style="margin:10px 0 0">Taux horaire, équipe et TVA sont communs à tous les modules. Rendements indicatifs : remplacez-les par vos temps réels.</p></details>
+  <div class="res" id="res"></div>
+  <div class="actions"><button class="btn" id="add">Ajouter au métré</button></div>`;
+  main.querySelectorAll("input").forEach(i=>i.addEventListener("input",()=>{const x=parseFloat(i.value.replace(",","."));const key=i.dataset.scope==="g"?"_g":cur;(vals[key]??={})[i.dataset.id]=num(x)?x:NaN;store.set("mlc-vals",vals);results();if(i.dataset.scope==="g")drawMetre()}));
+  const sel=document.getElementById(cur+"-type");if(sel)sel.onchange=()=>{const keep={};["L","H","o"].forEach(k=>{if(vals[cur]?.[k]!==undefined)keep[k]=vals[cur][k]});vals[cur]={...keep,t:+sel.value};store.set("mlc-vals",vals);render()};
+  document.getElementById("reset").onclick=()=>{delete vals[cur];store.set("mlc-vals",vals);render()};
+  document.getElementById("add").onclick=()=>{if(!last)return;last.rows.forEach(r=>metre.push({src:m.name+(m.types?" — "+getT(cur).n:""),lab:r[0],q:r[1],u:r[2],n:r[3],eur:0}));
+    metre.push({src:m.name+(m.types?" — "+getT(cur).n:""),lab:"Main-d'œuvre",q:last.mo.h,u:"h",n:eur(last.mo.c)+" HTVA",eur:last.mo.c});
+    store.set("mlc-metre",metre);drawMetre();toast((last.rows.length+1)+" lignes ajoutées au métré")};
+  results();
+}
+function results(){
+  const m=M[cur],v=getV(cur),g=getG(),el=document.getElementById("res");
+  if([...Object.values(v),...Object.values(g)].some(x=>!num(x))||g.ouv<=0||g.hj<=0){el.innerHTML='<p class="note">Une valeur est vide ou invalide. Saisissez un nombre (virgule acceptée).</p>';last=null;return}
+  const r=m.c(v,getT(cur)),base=r.moBase??r.S,h=base*v.rd+v.fo,c=h*g.taux;r.mo={h,c};last=r;
+  const row=x=>`<tr class="${x[4]?"key":""}"><td>${x[0]}</td><td class="q">${x[5]?x[1]:fmt(x[1])}</td><td>${x[2]}</td><td class="n">${x[3]}</td></tr>`;
+  const mo=[["Base de calcul",base,MO[cur][1],""],["Heures de travail",h,"h",fmt(base)+" × "+fmt(v.rd)+" h + "+fmt(v.fo)+" h de forfait",1],["Durée",h/(g.ouv*g.hj),"jours",fmt(g.ouv,0)+" ouvrier(s) × "+fmt(g.hj)+" h/jour"],["Coût HTVA",eur(c),"",fmt(h)+" h × "+eur(g.taux)+"/h",1,1],["TVA "+fmt(g.tva)+" %",eur(c*g.tva/100),"","",0,1],["Coût TVAC",eur(c*(1+g.tva/100)),"","",1,1]];
+  const head='<thead><tr><th>Poste</th><th style="text-align:right">Quantité</th><th>Unité</th><th>Détail</th></tr></thead>';
+  el.innerHTML=`<h3>Matériaux</h3><div class="tbl"><table>${head}<tbody>${r.rows.map(row).join("")}</tbody></table></div>${r.note?`<p class="note">${r.note}</p>`:""}
+  <h3 style="margin-top:18px">Main-d'œuvre</h3><div class="tbl"><table>${head}<tbody>${mo.map(row).join("")}</tbody></table></div>`;
+}
+function drawMetre(){
+  const el=document.getElementById("metre"),g=getG();
+  if(!metre.length){el.innerHTML='<p class="empty">Aucune ligne. Faites un calcul puis « Ajouter au métré » pour constituer la liste de commande et le temps de travail.</p>';return}
+  const H=metre.filter(r=>r.u==="h").reduce((a,r)=>a+r.q,0),E=metre.reduce((a,r)=>a+(r.eur||0),0),t=num(g.tva)?g.tva:0;
+  el.innerHTML=metre.map((r,i)=>`<div class="mrow"><span class="src">${r.src}</span><span>${r.lab}</span><span class="qq">${fmt(r.q)} ${r.u}</span><button aria-label="Retirer ${r.lab}" data-i="${i}">✕</button></div>`).join("")+
+   `<div class="tot"><div><span>Main-d'œuvre</span><b>${fmt(H)} h</b></div><div><span>Total HTVA</span><b>${eur(E)}</b></div><div><span>TVA ${fmt(t)} %</span><b>${eur(E*t/100)}</b></div><div class="big"><span>Total TVAC</span><b>${eur(E*(1+t/100))}</b></div></div>`;
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{metre.splice(+b.dataset.i,1);store.set("mlc-metre",metre);drawMetre()});
+}
+function toast(t){const e=document.getElementById("toast");e.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>e.textContent="",3000)}
+document.getElementById("copy").onclick=()=>{
+  if(!metre.length){toast("Le métré est vide.");return}
+  const clean=s=>String(s).replace(/[  ]/g,"");
+  const txt=["Ouvrage\tPoste\tQuantité\tUnité\tDétail\tMontant HTVA (€)",...metre.map(r=>[r.src,r.lab,clean(fmt(r.q)),r.u,r.n,r.eur?clean(r.eur.toFixed(2).replace(".",",")):""].join("\t"))].join("\n");
+  const fb=document.getElementById("fallback");
+  const show=()=>{fb.hidden=false;fb.value=txt;fb.select();toast("Copie bloquée : sélectionnez le texte ci-dessous.")};
+  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(txt).then(()=>{toast("Copié. Collez dans Excel.");fb.hidden=true}).catch(show);else show();
+};
+document.getElementById("clear").onclick=()=>{if(metre.length)document.getElementById("confirm").hidden=false};
+document.getElementById("no").onclick=()=>document.getElementById("confirm").hidden=true;
+document.getElementById("yes").onclick=()=>{metre=[];store.set("mlc-metre",metre);drawMetre();document.getElementById("confirm").hidden=true;toast("Métré vidé.")};
+render();drawMetre();
+{const b=nav.querySelector('[aria-current="true"]');nav.scrollLeft=b.offsetLeft-nav.offsetLeft-16}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+
+</body></html>
