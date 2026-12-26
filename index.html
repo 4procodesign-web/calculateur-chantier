@@ -35,11 +35,11 @@ header p{margin:0;color:var(--muted);font-size:.85rem}
 .grid{display:grid;grid-template-columns:200px minmax(0,1fr) 340px;gap:20px;align-items:start}
 @media (max-width:1050px){.grid{grid-template-columns:minmax(0,1fr)}}
 nav{display:flex;flex-direction:column;gap:2px}
-@media (max-width:1050px){nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}}
+#postes>label{display:none}
+@media (max-width:1050px){nav{display:none}#postes>label{display:flex}}
 nav button{all:unset;cursor:pointer;font-family:var(--f-display);font-weight:600;font-size:1.1rem;letter-spacing:.03em;text-transform:uppercase;padding:8px 12px;border-left:3px solid transparent;color:var(--muted);white-space:nowrap}
 nav button:hover{color:var(--ink)}
 nav button[aria-current="true"]{color:var(--accent);border-left-color:var(--accent);background:var(--surface)}
-@media (max-width:1050px){nav button{border-left:0;border-bottom:3px solid transparent}nav button[aria-current="true"]{border-bottom-color:var(--accent)}}
 nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .panel{background:var(--surface);border:1px solid var(--line);padding:18px}
 h2{font-family:var(--f-display);font-weight:700;font-size:1.6rem;text-transform:uppercase;letter-spacing:.03em;margin:0 0 4px}
@@ -49,6 +49,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:50
 .inp{display:flex;align-items:center;border:1px solid var(--line);background:var(--bg)}
 .inp input{all:unset;flex:1;min-width:0;padding:8px 10px;font-family:var(--f-mono);font-size:1rem;color:var(--ink)}
 .inp select{all:unset;flex:1;min-width:0;padding:8px 10px;font-family:var(--f-body);font-size:.95rem;color:var(--ink);cursor:pointer;text-transform:none;letter-spacing:0}
+.inp:has(select){position:relative}.inp:has(select)::after{content:"▾";position:absolute;right:12px;color:var(--accent);pointer-events:none}.inp select{padding-right:30px;text-overflow:ellipsis}
 .inp span{padding-right:10px;font-family:var(--f-mono);font-size:.8rem;color:var(--muted);text-transform:none}
 details{margin-top:16px;border-top:1px dashed var(--line);padding-top:10px}
 summary{cursor:pointer;font-weight:600;font-size:.85rem;color:var(--accent)}
@@ -94,7 +95,7 @@ textarea{width:100%;height:120px;margin-top:8px;font-family:var(--f-mono);font-s
     <p>ML Design &amp; Construct — quantités, main-d'œuvre et coûts, ratios modifiables</p>
   </header>
   <div class="grid">
-    <nav id="nav" aria-label="Types de travaux"></nav>
+    <div id="postes"><label for="poste">Poste<span class="inp"><select id="poste"></select></span></label><nav id="nav" aria-label="Types de travaux"></nav></div>
     <main class="panel" id="main"></main>
     <aside><div class="panel">
       <h2>Métré du projet</h2>
@@ -247,6 +248,88 @@ isolation:{name:"Isolation",lead:"Panneaux isolants pour mur, sol ou toiture, av
  c(v,t){const S=Math.max(0,v.L*v.l-v.o),Si=S*v.n*(1+v.m/100);
   return {S,moBase:S*v.n,rows:[["Surface nette",S,"m²",""],["Isolant à commander",Si,"m²",fmt(v.n)+" couche(s), chute incluse",1],["Panneaux",C(Si/(v.a*v.b/1e4)-1e-9),"u",fmt(v.a)+" × "+fmt(v.b)+" cm",1],["Volume d'isolant",Si*v.e/100,"m³",""],["Résistance thermique R",v.e/100*v.n/v.la,"m²K/W","isolant seul"],["Pare-vapeur",S*(1+v.pv/100),"m²","si prévu, recouvrements inclus"]],
   note:"Lambda et format varient selon la marque : reprenez ceux de la fiche technique, surtout pour un dossier PEB."}}},
+portes:{name:"Portes",lead:"Fourniture et pose de portes : vantail, bâti, quincaillerie et fixation.",
+ s:[["ty","Type de porte",[{n:"Battante simple",ch:3,h:2.5},{n:"Battante double",ch:6,h:3.5},{n:"Coulissante en applique",ra:1,h:3},{n:"Coulissante à galandage",ra:1,ga:1,h:6},{n:"Coupe-feu EI 30",ch:4,cf:1,h:4},{n:"Porte d'entrée",ch:4,ext:1,h:6}]],
+  ["va","Vantail",[{n:"Âme alvéolaire",kg:10},{n:"Âme pleine",kg:25},{n:"Bois massif",kg:28},{n:"Vitrée",kg:25},{n:"Aluminium ou acier isolé",kg:30}]],
+  ["ba","Bâti",[{n:"Ébrasement MDF",m:1},{n:"Ébrasement bois massif",m:1},{n:"Huisserie métallique",m:0}]],
+  ["fi","Finition",[{n:"Préfinie"},{n:"À peindre",pe:1}]]],
+ f:[["N","Nombre de portes",1,"u"],["l","Largeur du passage",83,"cm"],["H","Hauteur du passage",201.5,"cm"]],
+ p:[["m","Marge sur les profils",10,"%"],["mo","Mousse par porte",0.5,"cartouche"]],
+ td:(t,o)=>({rd:o.ty.h}),
+ c(v,t,o){const T=o.ty,S=v.N*v.l*v.H/1e4,b=v.N*(2*v.H+v.l)/100*(1+v.m/100),rows=[["Portes",v.N,"u",T.n+", "+o.va.n.toLowerCase(),1],["Poids d'un vantail",v.l*v.H/1e4*o.va.kg,"kg","indicatif"]];
+  if(T.ga)rows.push(["Caissons à galandage",v.N,"u","à poser avant la cloison",1]);
+  if(T.ra)rows.push(["Rails et chariots",v.N,"ens.",""]);
+  if(T.ch)rows.push(["Charnières",v.N*T.ch,"u",T.ch+" par porte"]);
+  if(o.ba.m)rows.push([o.ba.n,b,"m","2 montants et 1 traverse, marge incluse",1],["Chambranles",2*b,"m","2 faces"]);else rows.push(["Huisseries métalliques",v.N,"u","",1]);
+  rows.push([T.ra?"Poignées cuvettes":"Poignées et serrures",v.N,"ens.",""]);
+  if(T.cf)rows.push(["Ferme-portes",v.N,"u",""]);
+  if(T.ext)rows.push(["Seuils",v.N,"u",fmt(v.l)+" cm"],["Joint d'étanchéité",v.N*2*(v.l+v.H)/100,"m",""]);
+  rows.push([T.cf?"Mousse coupe-feu":"Mousse de pose",C(v.N*v.mo-1e-9),"cartouches",""]);
+  if(o.fi.pe)rows.push(["Surface à peindre",2*S,"m²","2 faces, à reporter dans Peinture"]);
+  return {S,moBase:v.N,rows,note:T.cf?"Porte coupe-feu : bâti, mousse et pose doivent respecter l'agrément du bloc-porte.":""}}},
+chassis:{name:"Châssis",lead:"Fenêtres et portes-fenêtres : matériau, ouverture, vitrage et étanchéité à la pose.",
+ s:[["ma","Matériau",[{n:"PVC"},{n:"Aluminium"},{n:"Bois"},{n:"Bois-aluminium"}]],
+  ["ou","Ouverture",[{n:"Oscillo-battant",h:3},{n:"Fixe",h:2.5},{n:"Double ouvrant",h:4},{n:"Porte-fenêtre",h:4},{n:"Coulissant",h:7}]],
+  ["vi","Vitrage",[{n:"Double vitrage",kg:20,h:0},{n:"Double feuilleté",kg:30,h:0.5},{n:"Triple vitrage",kg:30,h:0.5}]],
+  ["vo","Volet",[{n:"Sans volet",nul:1,h:0},{n:"Volet manuel",h:1.5},{n:"Volet électrique",h:2,el:1}]],
+  ["po","Pose",[{n:"Ouverture prête",h:0},{n:"Remplacement, dépose comprise",h:1.5,de:1}]]],
+ f:[["N","Nombre de châssis",1,"u"],["l","Largeur",120,"cm"],["H","Hauteur",135,"cm"]],
+ p:[["gl","Part vitrée",80,"%"],["es","Entraxe des fixations",70,"cm"],["m","Marge bandes et profils",10,"%"],["mm","Mousse : mètres par cartouche",8,"m"],["ms","Mastic : mètres par cartouche",10,"m"]],
+ td:(t,o)=>({rd:o.ou.h+o.vi.h+o.vo.h+o.po.h}),
+ c(v,t,o){const S=v.N*v.l*v.H/1e4,pe=2*(v.l+v.H)/100,P=pe*v.N,k=1+v.m/100;
+  const rows=[["Châssis",v.N,"u",o.ma.n+", "+o.ou.n.toLowerCase(),1],["Surface totale",S,"m²","",1],["Vitrage",S*v.gl/100,"m²",o.vi.n],["Poids du vitrage par châssis",S/Math.max(v.N,1)*v.gl/100*o.vi.kg,"kg","indicatif, sans le profil"],["Pattes de fixation",v.N*C(pe/(v.es/100)-1e-9),"u",""],["Bande d'étanchéité intérieure",P*k,"m",""],["Bande d'étanchéité extérieure",P*k,"m",""],["Mousse de pose",C(P/v.mm-1e-9),"cartouches",""],["Mastic",C(P/v.ms-1e-9),"cartouches",""],["Seuils ou appuis",v.N*v.l/100*k,"m",""],["Habillage intérieur",v.N*(2*v.H+v.l)/100*k,"m","3 côtés"]];
+  if(!o.vo.nul)rows.push(["Volets",v.N,"u",o.vo.n,1]);if(o.po.de)rows.push(["Châssis à évacuer",v.N,"u",""]);
+  return {S,moBase:v.N,rows,note:"Mesures à prendre sur place avant commande."+(o.vo.el?" Volet électrique : ajoutez un circuit dans Électricité.":"")}}},
+electricite:{name:"Électricité",lead:"Câbles, tubes, boîtiers et protections selon le nombre de points et le type de câblage.",
+ s:[["ca","Câblage",[{n:"Câble XVB",co:"XVB"},{n:"Câble XGB sans halogène",co:"XGB"},{n:"Tube précâblé (Preflex)",co:"Tube précâblé"},{n:"Fils VOB sous tube",vob:1}]],
+  ["po","Pose",[{n:"Encastrée en maçonnerie",sa:1,h:1.3,bo:"à encastrer (maçonnerie)"},{n:"En cloison ou faux plafond",h:0.9,bo:"pour cloison creuse"},{n:"Apparente",ap:1,h:0.8,bo:"en saillie"}]],
+  ["cu","Cuisson électrique",[{n:"Sans cuisson",nul:1},{n:"Cuisson mono 3G6",g:"3G6",f:3,s:"6"},{n:"Cuisson tri 5G4",g:"5G4",f:5,s:"4"}]],
+  ["rs","Câble réseau",[{n:"Cat 6"},{n:"Cat 6A"},{n:"Coaxial"}]],
+  ["tb","Tableau",[{n:"Nouveau tableau",ne:1,fo:10},{n:"Tableau existant",fo:3}]]],
+ f:[["pr","Prises",12,"u"],["in","Interrupteurs",6,"u"],["lu","Points lumineux",8,"u"],["sp","Circuits dédiés (machines, four, volets…)",3,"u"],["rj","Prises réseau / TV",3,"u"],["di","Distance moyenne au tableau",10,"m"],["en","Distance entre deux points",4,"m"]],
+ p:[["mp","Prises par circuit (max. 8)",8,"u"],["ml","Points lumineux par circuit",8,"u"],["md","Circuits par différentiel 30 mA",8,"u"],["m","Marge sur les câbles",15,"%"],["ro","Longueur d'un rouleau",100,"m"],["sa","Saignée par point",1.5,"m"],["cl","Entraxe des colliers (apparent)",0.4,"m"]],
+ td:(t,o)=>({rd:o.po.h,fo:o.tb.fo}),
+ c(v,t,o){const k=1+v.m/100,cu=o.cu.g?1:0,cp=C(v.pr/v.mp-1e-9),cl=C(v.lu/v.ml-1e-9),nc=cp+cl+v.sp+cu;
+  const a=((cl?cl*v.di:0)+(v.lu+v.in)*v.en)*k,b=((cp+v.sp)*v.di+v.pr*v.en)*k,d=cu*v.di*k,r=v.rj*v.di*k,bo=v.pr+v.in+v.sp+v.rj+cu,pts=bo+v.lu,rows=[["Points électriques",pts,"u",""],["Circuits",nc,"u",cp+" prises, "+cl+" éclairage, "+fmt(v.sp+cu)+" dédiés",1]];
+  const rl=x=>C(x/v.ro-1e-9)+" rouleau(x) de "+fmt(v.ro)+" m";
+  const cable=(x,g,f,sec,us)=>{if(x>0)rows.push(o.ca.vob?["Fil VOB "+sec+" mm²",x*f,"m",us+", "+f+" fils, "+rl(x*f),1]:[o.ca.co+" "+g,x,"m",us+", "+rl(x),1])};
+  cable(a,"3G1,5",3,"1,5","éclairage");cable(b,"3G2,5",3,"2,5","prises et circuits dédiés");if(cu)cable(d,o.cu.g,o.cu.f,o.cu.s,"cuisson");
+  if(o.ca.vob)rows.push(["Tube pour fils",a+b+d,"m",o.po.ap?"tube rigide":"tube flexible"]);
+  if(r>0)rows.push(["Câble "+o.rs.n,r,"m","une ligne par prise"]);
+  if(o.po.sa)rows.push(["Saignées",bo*v.sa,"m",""]);if(o.po.ap)rows.push(["Colliers",C((a+b+d+r)/v.cl-1e-9),"u",""]);
+  rows.push(["Boîtiers",bo,"u",o.po.bo],["Prises de courant",v.pr+v.sp,"u",""],["Interrupteurs",v.in,"u",""],["Prises réseau / TV",v.rj,"u",""],["Disjoncteurs 16 A",cl,"u","éclairage, 1,5 mm²"],["Disjoncteurs 20 A",cp+v.sp,"u","2,5 mm²"]);
+  if(cu)rows.push(["Disjoncteur cuisson",1,"u","max. "+(o.cu.s==="6"?40:25)+" A en "+o.cu.s+" mm²"]);
+  rows.push(["Différentiels 30 mA",C(nc/v.md-1e-9),"u",""]);if(o.tb.ne)rows.push(["Différentiel général 300 mA",1,"u",""],["Coffret, rails et borniers",1,"ens.",""]);
+  const n=[];if(v.mp>8)n.push("Le RGIE limite à 8 prises par circuit.");n.push("Estimation de matériel, pas un schéma. Habitation : au moins 2 circuits d'éclairage. Va-et-vient non compris. Contrôle par un organisme agréé à prévoir avant la mise en service.");
+  return {S:pts,rows,note:n.join(" ")}}},
+chauffage:{name:"Chauffage",lead:"Chaudière ou pompe à chaleur, émetteurs, et mètres de tuyaux selon le matériau et la distribution.",
+ s:[["ge","Générateur",[{n:"Chaudière gaz à condensation",h:12,ac:["Conduit de fumée concentrique","Évacuation des condensats","Raccordement gaz"]},{n:"Chaudière mazout à condensation",h:18,ac:["Conduit de fumée","Évacuation des condensats","Citerne et ligne mazout"]},{n:"Chaudière à pellets",h:26,ac:["Conduit de fumée","Silo et alimentation pellets","Ballon tampon"]},{n:"Pompe à chaleur air/eau",h:26,ac:["Unité extérieure et socle","Liaison unité extérieure","Ballon tampon","Alimentation électrique dédiée"]},{n:"Chaudière électrique",h:8,ac:["Alimentation électrique dédiée"]},{n:"Générateur existant conservé",ex:1,h:0,ac:[]}]],
+  ["em","Émetteurs",[{n:"Radiateurs 75/65 °C",k:1},{n:"Radiateurs 55/45 °C",k:0.51},{n:"Radiateurs 45/35 °C",k:0.3},{n:"Chauffage par le sol",sol:1}]],
+  ["tu","Tuyaux",[{n:"Multicouche",g:"26×3",q:"16×2"},{n:"Cuivre",g:"22",q:"15"},{n:"PER sous gaine",g:"25",q:"16"},{n:"Acier à sertir",g:"22",q:"15"}]],
+  ["ds","Distribution",[{n:"Collecteur (pieuvre)",co:1},{n:"Bitube (en ligne)"}]],
+  ["is","Isolation du bâtiment",[{n:"Moyenne",w:80},{n:"Faible",w:120},{n:"Bonne",w:50},{n:"Neuf, très bonne",w:35}]],
+  ["ec","Eau chaude sanitaire",[{n:"Sans eau chaude",nul:1},{n:"Eau chaude instantanée"},{n:"Ballon d'eau chaude",ba:1}]]],
+ f:[["S","Surface chauffée",100,"m²"],["n","Nombre de radiateurs",8,"u"],["dc","Générateur → collecteur ou 1er radiateur",6,"m"],["di","Collecteur → radiateur, ou entre 2 radiateurs",6,"m"]],
+ p:[["w","Besoin de chaleur (indicatif)",80,"W/m²"],["mg","Réserve de puissance",10,"%"],["m","Marge sur les tuyaux",10,"%"],["br","Bitube : piquage par radiateur",1.5,"m"],["rc","Raccords et coudes par radiateur",6,"u"],["cl","Entraxe des colliers",1,"m"],["pa","Sol : pas de pose",15,"cm"],["bm","Sol : longueur max. d'une boucle",100,"m"]],
+ mu:o=>o.em.sol?"m²":"radiateur",
+ td:(t,o)=>({w:o.is.w,rd:o.em.sol?0.3:4.5,fo:o.ge.h+2}),
+ c(v,t,o){const E=o.em,T=o.tu,k=1+v.m/100,P=v.S*v.w/1000,rows=[["Besoin de chaleur",P,"kW",fmt(v.S)+" m² × "+fmt(v.w)+" W/m²"]];
+  if(!o.ge.ex)rows.push([o.ge.n,1,"u","environ "+fmt(P*(1+v.mg/100),1)+" kW",1]);o.ge.ac.forEach(x=>rows.push([x,1,"ens.",""]));
+  if(!o.ge.ex)rows.push(["Circulateur, vase, soupape, filtre",1,"ens.","si non intégrés"]);
+  let G,Q=0;const notes=[];
+  if(E.sol){const u=v.bm-2*v.di,base=v.S*100/v.pa,nb=u>0?C(base/u-1e-9):NaN;G=2*v.dc*k;
+   rows.push(["Tube de sol 16×2",(base+2*v.di*nb)*k,"m","pas de "+fmt(v.pa)+" cm, liaisons au collecteur comprises",1],["Boucles",nb,"u","max. "+fmt(v.bm)+" m"],["Collecteur de sol",1,"u",nb+" départs"],["Isolant à plots ou à agrafer",v.S*1.05,"m²",""],["Thermostats et moteurs de zone",nb,"u","si réglage par boucle"]);
+   notes.push("Ajoutez la chape dans son propre poste.");}
+  else{const co=o.ds.co;G=2*(v.dc+(co?0:v.di*v.n))*k;Q=2*v.n*(co?v.di:v.br)*k;const w=P*1000/Math.max(v.n,1);
+   rows.push(["Radiateurs",v.n,"u",fmt(w,0)+" W utiles chacun en moyenne",1],["Puissance catalogue par radiateur",w/E.k,"W","à choisir en 75/65/20"+(E.k<1?" : plus grand, car l'eau est moins chaude":"")],["Vannes thermostatiques",v.n,"u",""],["Tés de réglage et purgeurs",v.n,"ens.",""]);
+   if(co)rows.push(["Collecteur",1,"u",fmt(v.n)+" départs"]);
+   rows.push([T.n+" "+T.q+" mm",Q,"m",co?"collecteur → radiateurs, aller et retour":"piquages, aller et retour",1],["Raccords et coudes",v.n*v.rc,"u",T.n]);}
+  rows.push([T.n+" "+T.g+" mm",G,"m",E.sol||o.ds.co?"générateur → collecteur, aller et retour":"ligne principale, aller et retour",1],["Isolation des tuyaux principaux",G,"m",""],["Colliers",C((G+Q)/v.cl-1e-9),"u",""]);
+  if(o.ec.ba)rows.push(["Ballon d'eau chaude",1,"u","volume selon le nombre d'occupants"]);
+  if(/Pompe/.test(o.ge.n)&&E.k===1)notes.push("Une pompe à chaleur travaille mal à 75/65 °C : préférez 45/35 °C ou le chauffage par le sol.");
+  if(/gaz|mazout/.test(o.ge.n))notes.push("Les règles sur le gaz et le mazout varient selon la Région : vérifiez avant de choisir.");
+  notes.push("Puissances et diamètres indicatifs : à confirmer par un calcul de déperditions.");
+  return {S:v.S,moBase:E.sol?v.S:v.n,rows,note:notes.join(" ")}}},
 demolition:{name:"Démolition",lead:"Démolition ou dépose, avec volume de gravats, poids et conteneurs à prévoir.",
  tl:"Élément à démolir",types:[
   {g:"Murs et cloisons",n:"Cloison en plaques de plâtre",e:10,de:0.25,fo2:1.6,rd:0.35},
@@ -272,9 +355,10 @@ terrassement:{name:"Terrassement",lead:"Déblai en pleine masse et évacuation d
   return {S,moBase:V,rows:[["Surface",S,"m²",""],["Volume en place",V,"m³","",1],["Volume à évacuer",V*v.fo2,"m³","terre foisonnée",1],["Masse",V*v.de,"t",""],["Voyages",C(V*v.fo2/v.ca-1e-9),"u",fmt(v.ca)+" m³ par voyage ; vérifiez aussi la charge utile"]],
   note:v.e>=120?"À partir de 1,20 m de profondeur, prévoyez un talutage ou un blindage de la fouille.":""}}}
 };
-const order=["demolition","terrassement","dalle","chape","briques","bloc","cellulaire","roofing","isolation","gyproc","plafonnage","peinture","papier","carrelage","sol","stabilise"];
+const GROUPES=[["Gros œuvre",["demolition","terrassement","dalle","briques","bloc","cellulaire","roofing","isolation","chassis"]],["Techniques",["electricite","chauffage"]],["Finitions",["gyproc","plafonnage","chape","portes","carrelage","sol","papier","peinture"]],["Abords",["stabilise"]]];
+const order=GROUPES.flatMap(g=>g[1]);
 // Rendements indicatifs (heures par m², pour une équipe qualifiée) : à ajuster selon vos propres chantiers
-const MO={dalle:[1,"m²"],chape:[0.6,"m²"],briques:[1.3,"m²"],papier:[0.35,"m²"],sol:[0.4,"m²"],roofing:[0.35,"m² de membrane"],stabilise:[0.3,"m²"],carrelage:[1.2,"m²"],cellulaire:[0.8,"m²"],bloc:[0.75,"m²"],peinture:[0.25,"m²"],plafonnage:[0.5,"m²"],gyproc:[1.1,"m²"],isolation:[0.25,"m² par couche"],terrassement:[0.3,"m³"],demolition:[1,"m²"]};
+const MO={dalle:[1,"m²"],chape:[0.6,"m²"],briques:[1.3,"m²"],papier:[0.35,"m²"],sol:[0.4,"m²"],roofing:[0.35,"m² de membrane"],stabilise:[0.3,"m²"],carrelage:[1.2,"m²"],cellulaire:[0.8,"m²"],bloc:[0.75,"m²"],peinture:[0.25,"m²"],plafonnage:[0.5,"m²"],gyproc:[1.1,"m²"],isolation:[0.25,"m² par couche"],terrassement:[0.3,"m³"],demolition:[1,"m²"],portes:[2.5,"porte"],chassis:[3,"châssis"],electricite:[1.3,"point"],chauffage:[4.5,"radiateur"]};
 const GD={taux:55,ouv:1,hj:8,tva:6};
 const eur=v=>Number.isFinite(v)?v.toLocaleString('fr-BE',{minimumFractionDigits:2,maximumFractionDigits:2})+" €":"—";
 const store={get(k,d){try{const s=localStorage.getItem(k);return s?JSON.parse(s):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -283,22 +367,32 @@ if(!M[cur])cur="dalle";
 const nav=document.getElementById("nav"),main=document.getElementById("main");
 order.forEach(k=>{const b=document.createElement("button");b.textContent=M[k].name;b.dataset.k=k;b.onclick=()=>{cur=k;store.set("mlc-cur",k);render()};nav.appendChild(b)});
 const num=x=>Number.isFinite(x);
+const poste=document.getElementById("poste");
+poste.innerHTML=GROUPES.map(([g,ks])=>`<optgroup label="${g}">${ks.map(k=>`<option value="${k}">${M[k].name}</option>`).join("")}</optgroup>`).join("");
+poste.onchange=()=>{cur=poste.value;store.set("mlc-cur",cur);render()};
 function getT(k){const m=M[k];if(!m.types)return null;const i=vals[k]?.t;return m.types[num(i)&&m.types[i]?i:(m.defT??0)]}
-function getV(k){const m=M[k],v={},t=getT(k),td=t&&m.td?m.td(t):{};[...m.f,...m.p].forEach(([id,,d])=>{const x=vals[k]?.[id];v[id]=x??(id in td?td[id]:d)});
-  v.rd=vals[k]?.rd??t?.rd??MO[k][0]; v.fo=vals[k]?.fo??2; return v}
+// Choix combinables d'un poste (matériaux, éléments, pose…) : renvoie l'option retenue pour chacun
+function getO(k){const o={};(M[k].s||[]).forEach(([id,,op])=>{o[id]=op[vals[k]?.[id]]??op[0]});return o}
+const defs=k=>{const t=getT(k);return M[k].td&&(t||M[k].s)?M[k].td(t,getO(k)):{}};
+const unite=k=>M[k].mu?.(getO(k))??MO[k][1];
+const source=k=>M[k].name+(M[k].types?" — "+getT(k).n:"")+(M[k].s?" — "+Object.values(getO(k)).filter(x=>!x.nul).map(x=>x.n).join(", "):"");
+function getV(k){const m=M[k],v={},t=getT(k),td=defs(k);[...m.f,...m.p].forEach(([id,,d])=>{const x=vals[k]?.[id];v[id]=x??(id in td?td[id]:d)});
+  v.rd=vals[k]?.rd??td.rd??t?.rd??MO[k][0]; v.fo=vals[k]?.fo??td.fo??2; return v}
 function getG(){const g={};for(const k in GD){const x=vals._g?.[k];g[k]=x??GD[k]}return g}
 function field([id,lab,,u],k,v,scope){return `<label for="${k}-${id}">${lab}<span class="inp"><input id="${k}-${id}" data-id="${id}" data-scope="${scope||""}" inputmode="decimal" value="${String(v[id]).replace('.',',')}">${u?`<span>${u}</span>`:""}</span></label>`}
 let last=null;
 function render(){
   nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",b.dataset.k===cur));
+  poste.value=cur;
   const m=M[cur],v=getV(cur),g=getG();
   main.innerHTML=`<h2>${m.name}</h2><p class="lead">${m.lead}</p>
   ${m.types?`<label for="${cur}-type" style="margin-bottom:12px">${m.tl??"Type de bloc"}<span class="inp"><select id="${cur}-type">${[...new Set(m.types.map(t=>t.g))].map(g=>`<optgroup label="${g}">${m.types.map((t,i)=>t.g===g?`<option value="${i}"${t===getT(cur)?" selected":""}>${t.n}</option>`:"").join("")}</optgroup>`).join("")}</select></span></label>`:""}
+  ${m.s?`<div class="fields" style="margin-bottom:12px">${m.s.map(([id,lab,op])=>`<label for="${cur}-${id}">${lab}<span class="inp"><select id="${cur}-${id}" data-s="${id}">${op.map((x,i)=>`<option value="${i}"${x===getO(cur)[id]?" selected":""}>${x.n}</option>`).join("")}</select></span></label>`).join("")}</div>`:""}
   <div class="fields">${m.f.map(f=>field(f,cur,v)).join("")}</div>
   <details><summary>Hypothèses et ratios</summary><div class="fields">${m.p.map(f=>field(f,cur,v)).join("")}</div>
   <div class="actions"><button class="btn ghost" id="reset">Revenir aux valeurs par défaut</button></div></details>
   <details open><summary>Main-d'œuvre</summary><div class="fields">
-   ${field(["rd","Rendement",0,"h/"+MO[cur][1]],cur,v)}
+   ${field(["rd","Rendement",0,"h/"+unite(cur)],cur,v)}
    ${field(["fo","Préparation, nettoyage (forfait)",0,"h"],cur,v)}
    ${field(["taux","Taux horaire HTVA",0,"€/h"],"g",g,"g")}
    ${field(["ouv","Ouvriers sur chantier",0,""],"g",g,"g")}
@@ -309,18 +403,21 @@ function render(){
   <div class="actions"><button class="btn" id="add">Ajouter au métré</button></div>`;
   main.querySelectorAll("input").forEach(i=>i.addEventListener("input",()=>{const x=parseFloat(i.value.replace(",","."));const key=i.dataset.scope==="g"?"_g":cur;(vals[key]??={})[i.dataset.id]=num(x)?x:NaN;store.set("mlc-vals",vals);results();if(i.dataset.scope==="g")drawMetre()}));
   const sel=document.getElementById(cur+"-type");if(sel)sel.onchange=()=>{const keep={},td=m.td?.(m.types[+sel.value])??{};M[cur].f.forEach(([k])=>{if(!(k in td)&&vals[cur]?.[k]!==undefined)keep[k]=vals[cur][k]});vals[cur]={...keep,t:+sel.value};store.set("mlc-vals",vals);render()};
+  // Changer un matériau garde les saisies, sauf les ratios dont la valeur par défaut dépend de ce choix
+  main.querySelectorAll("[data-s]").forEach(x=>x.onchange=()=>{const a=defs(cur),w=vals[cur]??={};w[x.dataset.s]=+x.value;const b=defs(cur);
+    for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(a[k]!==b[k])delete w[k];store.set("mlc-vals",vals);render();document.getElementById(x.id).focus()});
   document.getElementById("reset").onclick=()=>{delete vals[cur];store.set("mlc-vals",vals);render()};
-  document.getElementById("add").onclick=()=>{if(!last)return;last.rows.forEach(r=>metre.push({src:m.name+(m.types?" — "+getT(cur).n:""),lab:r[0],q:r[1],u:r[2],n:r[3],eur:0}));
-    metre.push({src:m.name+(m.types?" — "+getT(cur).n:""),lab:"Main-d'œuvre",q:last.mo.h,u:"h",n:eur(last.mo.c)+" HTVA",eur:last.mo.c});
+  document.getElementById("add").onclick=()=>{if(!last)return;last.rows.forEach(r=>metre.push({src:source(cur),lab:r[0],q:r[1],u:r[2],n:r[3],eur:0}));
+    metre.push({src:source(cur),lab:"Main-d'œuvre",q:last.mo.h,u:"h",n:eur(last.mo.c)+" HTVA",eur:last.mo.c});
     store.set("mlc-metre",metre);drawMetre();toast((last.rows.length+1)+" lignes ajoutées au métré")};
   results();
 }
 function results(){
   const m=M[cur],v=getV(cur),g=getG(),el=document.getElementById("res");
   if([...Object.values(v),...Object.values(g)].some(x=>!num(x))||g.ouv<=0||g.hj<=0){el.innerHTML='<p class="note">Une valeur est vide ou invalide. Saisissez un nombre (virgule acceptée).</p>';last=null;return}
-  const r=m.c(v,getT(cur)),base=r.moBase??r.S,h=base*v.rd+v.fo,c=h*g.taux;r.mo={h,c};last=r;
+  const r=m.c(v,getT(cur),getO(cur)),base=r.moBase??r.S,h=base*v.rd+v.fo,c=h*g.taux;r.mo={h,c};last=r;
   const row=x=>`<tr class="${x[4]?"key":""}"><td>${x[0]}</td><td class="q">${x[5]?x[1]:fmt(x[1])}</td><td>${x[2]}</td><td class="n">${x[3]}</td></tr>`;
-  const mo=[["Base de calcul",base,MO[cur][1],""],["Heures de travail",h,"h",fmt(base)+" × "+fmt(v.rd)+" h + "+fmt(v.fo)+" h de forfait",1],["Durée",h/(g.ouv*g.hj),"jours",fmt(g.ouv,0)+" ouvrier(s) × "+fmt(g.hj)+" h/jour"],["Coût HTVA",eur(c),"",fmt(h)+" h × "+eur(g.taux)+"/h",1,1],["TVA "+fmt(g.tva)+" %",eur(c*g.tva/100),"","",0,1],["Coût TVAC",eur(c*(1+g.tva/100)),"","",1,1]];
+  const mo=[["Base de calcul",base,unite(cur),""],["Heures de travail",h,"h",fmt(base)+" × "+fmt(v.rd)+" h + "+fmt(v.fo)+" h de forfait",1],["Durée",h/(g.ouv*g.hj),"jours",fmt(g.ouv,0)+" ouvrier(s) × "+fmt(g.hj)+" h/jour"],["Coût HTVA",eur(c),"",fmt(h)+" h × "+eur(g.taux)+"/h",1,1],["TVA "+fmt(g.tva)+" %",eur(c*g.tva/100),"","",0,1],["Coût TVAC",eur(c*(1+g.tva/100)),"","",1,1]];
   const head='<thead><tr><th>Poste</th><th style="text-align:right">Quantité</th><th>Unité</th><th>Détail</th></tr></thead>';
   el.innerHTML=`<h3>Matériaux</h3><div class="tbl"><table>${head}<tbody>${r.rows.map(row).join("")}</tbody></table></div>${r.note?`<p class="note">${r.note}</p>`:""}
   <h3 style="margin-top:18px">Main-d'œuvre</h3><div class="tbl"><table>${head}<tbody>${mo.map(row).join("")}</tbody></table></div>`;
@@ -342,7 +439,7 @@ function drawEnc(){
 }
 function drawMetre(){
   const el=document.getElementById("metre"),tot=document.getElementById("total"),g=getG(),R=getE().roles;
-  el.innerHTML=metre.length?metre.map((r,i)=>`<div class="mrow"><span class="src">${r.src}</span><span>${r.lab}</span><span class="qq">${fmt(r.q)} ${r.u}</span><button aria-label="Retirer ${r.lab}" data-i="${i}">✕</button></div>`).join(""):'<p class="empty">Aucune ligne. Faites un calcul puis « Ajouter au métré » pour constituer la liste de commande et le temps de travail.</p>';
+  el.innerHTML=metre.length?metre.map((r,i)=>`<div class="mrow">${r.src!==metre[i-1]?.src?`<span class="src">${r.src}</span>`:""}<span>${r.lab}</span><span class="qq">${fmt(r.q)} ${r.u}</span><button aria-label="Retirer ${r.lab}" data-i="${i}">✕</button></div>`).join(""):'<p class="empty">Aucune ligne. Faites un calcul puis « Ajouter au métré » pour constituer la liste de commande et le temps de travail.</p>';
   el.querySelectorAll("button").forEach(b=>b.onclick=()=>{metre.splice(+b.dataset.i,1);store.set("mlc-metre",metre);drawMetre()});
   if(!metre.length&&!R.length){tot.innerHTML="";return}
   const E=metre.reduce((a,r)=>a+(r.eur||0),0),H=heures(),TE=R.reduce((a,r)=>a+r.eur,E),TH=R.reduce((a,r)=>a+r.q,H),t=num(g.tva)?g.tva:0;
@@ -362,7 +459,6 @@ document.getElementById("clear").onclick=()=>{if(metre.length||getE().roles.leng
 document.getElementById("no").onclick=()=>document.getElementById("confirm").hidden=true;
 document.getElementById("yes").onclick=()=>{metre=[];store.set("mlc-metre",metre);if(vals._e){["j","ch","gh","ah"].forEach(k=>delete vals._e[k]);store.set("mlc-vals",vals)}drawEnc();drawMetre();document.getElementById("confirm").hidden=true;toast("Métré vidé.")};
 render();drawEnc();drawMetre();
-{const b=nav.querySelector('[aria-current="true"]');nav.scrollLeft=b.offsetLeft-nav.offsetLeft-16}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 
