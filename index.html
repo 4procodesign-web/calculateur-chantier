@@ -12,6 +12,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
+/*DOSSIER-CSS*/
+.mld{position:sticky;top:0;z-index:20;background:#1d2a3d;color:#f7f2ea;font:15px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding:env(safe-area-inset-top,0px) 0 0}
+.mld-l{display:flex;align-items:center;gap:10px;max-width:1280px;margin:0 auto;padding:6px 16px;min-height:52px}
+.mld a{color:#e6cd9c;text-decoration:none;font-weight:600;white-space:nowrap;padding:10px 0}
+.mld select{-webkit-appearance:auto;appearance:auto;flex:1 1 auto;min-width:0;max-width:420px;height:40px;border:1px solid #4a5b75;border-radius:8px;background:#283a52;color:#fff;font:600 16px/1.2 inherit;font-family:inherit;padding:0 10px}
+.mld select option{background:#fff;color:#1f2836}
+.mld-e{display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:13px;margin-left:auto}
+.mld-e i{width:10px;height:10px;border-radius:50%;background:#e0a92e;flex:none}
+.mld-e[data-e=ok] i{background:#58b981}.mld-e[data-e=non] i,.mld-e[data-e=auth] i{background:none;border:2px solid #c9d0db}
+.mld-p{background:#e6cd9c;color:#1d2a3d;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:8px max(16px,calc((100% - 1248px)/2))}
+.mld-p button{border:0;border-radius:8px;background:#1d2a3d;color:#fff;font:600 15px/1.2 inherit;font-family:inherit;min-height:40px;padding:0 14px;cursor:pointer}
+.mld :focus-visible{outline:2px solid #e6cd9c;outline-offset:2px}
+@media (max-width:600px){.mld-e span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media print{.mld{display:none!important}}
+/*FIN-DOSSIER-CSS*/
 /* Layout : rail de modules à gauche, plan de calcul au centre, métré cumulé à droite (empilé sur mobile) */
 :root{
   --bg:#eef0ee; --surface:#ffffff; --ink:#1d2523; --muted:#5d6966; --line:#d3d9d6;
@@ -94,6 +109,7 @@ textarea{width:100%;height:120px;margin-top:8px;font-family:var(--f-mono);font-s
 }
 </style>
 
+<div id="mld" role="navigation" aria-label="Dossier"></div>
 <div class="wrap">
   <header>
     <div class="marque"><img src="data:image/png;base64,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" alt="ML Design &amp; Construct"><h1>Calculateur chantier</h1></div>
@@ -120,6 +136,204 @@ textarea{width:100%;height:120px;margin-top:8px;font-family:var(--f-mono);font-s
 </div>
 
 <script>
+/*DOSSIER-JS*/
+/* ERP ML — lien commun à tous les outils : chantier choisi, connexion, dossier partagé.
+   Source unique : ce fichier. « python3 maj-dossier.py » le recopie dans chaque outil,
+   pour que chacun fonctionne aussi hors ligne.
+   Les outils sont à la même adresse : ils partagent la mémoire du navigateur et la connexion du suivi (clé sb_sess). */
+const MLD = (() => {
+  "use strict";
+  const SB = "https://qvsvowfuuqmocuefoxim.supabase.co", CLE_PUBLIQUE = "sb_publishable_J0Tg4uCWohRJfMPwqHCwVA_7g-g9DYM";
+  const URL_SUIVI = "https://4procodesign-web.github.io/suivi-chantier-mldesignconstruct/Suivi-de-chantier-appli/";
+  const DOCS = ["metres", "thermique"];            // un document par chantier et par outil
+  const FICHES = ["chantiers", "taches", "devis"]; // fiches du suivi : lues, jamais modifiées ici
+  const LS = {
+    get(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (_) { return d; } },
+    set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } }
+  };
+  const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  /** Texte identique pour deux contenus identiques, quel que soit l'ordre des clés. */
+  const stable = v => JSON.stringify(v, (_, x) => x && typeof x === "object" && !Array.isArray(x)
+    ? Object.fromEntries(Object.keys(x).sort().map(k => [k, x[k]])) : x);
+  const ecouteurs = [];
+  const annoncer = quoi => ecouteurs.forEach(f => f(quoi));
+
+  /* ---------- Connexion (la même que le suivi de chantier) ---------- */
+  const session = () => LS.get("sb_sess", null);
+  const erreur = c => Object.assign(new Error(c), { code: c });
+  const entetes = t => ({ apikey: CLE_PUBLIQUE, "Content-Type": "application/json", ...(t ? { Authorization: "Bearer " + t } : {}) });
+  function garderSession(j, avant) {
+    const u = j.user || {};
+    LS.set("sb_sess", { at: j.access_token, rt: j.refresh_token, exp: j.expires_at || Math.floor(Date.now() / 1e3) + (+j.expires_in || 3600),
+      uid: u.id || avant && avant.uid, email: u.email || avant && avant.email });
+  }
+  const verrou = f => navigator.locks ? navigator.locks.request("sb_sess", f) : f();
+  async function jeton() {
+    const bon = s => s && s.exp - 60 > Date.now() / 1e3;
+    if (!session()) throw erreur("auth");
+    if (!bon(session())) await verrou(async () => {
+      const s = session();                          // un autre onglet l'a peut-être déjà renouvelée
+      if (!s) throw erreur("auth");
+      if (bon(s)) return;
+      let r;
+      try { r = await fetch(SB + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: entetes(), body: JSON.stringify({ refresh_token: s.rt }) }); }
+      catch (_) { throw erreur("net"); }
+      if (r.status >= 400 && r.status < 500 && r.status !== 429) {
+        const n = session();
+        if (n && n.rt !== s.rt) return;
+        LS.set("sb_sess", null); throw erreur("auth");
+      }
+      if (!r.ok) throw erreur("net");
+      garderSession(await r.json(), s);
+    });
+    return session().at;
+  }
+  async function api(chemin, o = {}) {
+    const t = await jeton();
+    let r;
+    try { r = await fetch(SB + chemin, { ...o, headers: entetes(t) }); } catch (_) { throw erreur("net"); }
+    if (!r.ok) throw erreur("net");
+    return r.json();
+  }
+  async function demanderLien(email) {
+    let r;
+    try { r = await fetch(SB + "/auth/v1/otp?redirect_to=" + encodeURIComponent(URL_SUIVI), { method: "POST", headers: entetes(), body: JSON.stringify({ email, create_user: false }) }); }
+    catch (_) { throw new Error("Pas de réseau."); }
+    if (r.ok) return;
+    throw new Error(r.status === 429 ? "Trop de demandes : attendez quelques minutes avant de redemander un lien." : r.status < 500 ? "Cette adresse n'est pas autorisée." : "Envoi impossible pour le moment. Réessayez dans quelques minutes.");
+  }
+  async function validerLien(email, saisie) {
+    let t = String(saisie || "").trim();
+    for (let i = 0; i < 3 && !/[?&]token=/.test(t); i++) try { t = decodeURIComponent(t); } catch (_) { break; }
+    const m = t.match(/[?&]token=([^&#\s"'<>]+)/);
+    const corps = m ? { token_hash: m[1], type: (t.match(/[?&]type=([a-z_]+)/) || [])[1] || "magiclink" } : { type: "email", email, token: t.replace(/\s/g, "") };
+    let r;
+    try { r = await fetch(SB + "/auth/v1/verify", { method: "POST", headers: entetes(), body: JSON.stringify(corps) }); } catch (_) { throw new Error("Pas de réseau."); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.access_token) throw new Error(m ? "Lien expiré ou déjà utilisé : demandez-en un nouveau." : "Code incorrect ou expiré.");
+    garderSession(j); await sync();
+  }
+
+  /* ---------- Fiches du suivi : copie en ligne + mémoire de cet appareil ---------- */
+  let locales = {};
+  function lireSuivi() {
+    return new Promise(fin => {
+      let q;
+      try { q = indexedDB.open("suivi-chantier"); } catch (_) { return fin(); }
+      q.onupgradeneeded = () => q.transaction.abort();  // base absente : ne pas la créer à la place du suivi
+      q.onerror = ev => { ev.preventDefault(); fin(); };
+      q.onsuccess = () => {
+        const b = q.result, noms = FICHES.filter(c => b.objectStoreNames.contains(c));
+        if (!noms.length) { b.close(); return fin(); }
+        const t = b.transaction(noms, "readonly"), lu = {};
+        noms.forEach(c => { const r = t.objectStore(c).getAll(); r.onsuccess = () => { lu[c] = r.result; }; });
+        t.oncomplete = () => { locales = lu; b.close(); fin(); };
+        t.onerror = t.onabort = () => { b.close(); fin(); };
+      };
+    });
+  }
+  function fiches(col) {
+    const m = new Map();
+    for (const x of LS.get("ml_f_" + col, [])) m.set(x.id, x);
+    for (const x of locales[col] || []) { const y = m.get(x.id); if (!y || (x.maj || 0) >= (y.maj || 0)) m.set(x.id, x); }
+    return [...m.values()].filter(x => !x.supprime);
+  }
+  const chantiers = () => fiches("chantiers").sort((a, b) => (a.statut === "Clôturé") - (b.statut === "Clôturé") || String(a.nom).localeCompare(b.nom, "fr"));
+  const chantier = () => { const id = LS.get("ml_chantier", ""); return id ? chantiers().find(c => c.id === id) || { id, nom: "Chantier", inconnu: true } : null; };
+  const choisi = () => LS.get("ml_chantier", "");
+  function choisir(id) { if (id === choisi()) return; LS.set("ml_chantier", id || null); annoncer("chantier"); dessiner(); }
+
+  /* ---------- Documents du dossier ---------- */
+  const cleDoc = (col, cid) => `ml_d_${col}_${cid}`;
+  const brut = (col, cid) => LS.get(cleDoc(col, cid), null);
+  const lire = (col, cid) => { const d = brut(col, cid); return d ? d.contenu : null; };
+  /** Enregistre sur l'appareil tout de suite, puis en ligne dès que possible. */
+  function ecrire(col, cid, contenu) {
+    const d = brut(col, cid);
+    if (d ? stable(d.contenu) === stable(contenu) : contenu === null) return true;
+    const ok = LS.set(cleDoc(col, cid), { contenu, maj: Math.max(Date.now(), (d ? d.maj : 0) + 1), base: d ? d.base : 0, sale: true });
+    planifier(); dessiner();
+    return ok;
+  }
+  const enAttente = () => { const l = []; try { for (let i = 0; i < localStorage.length; i++) { const m = /^ml_d_([a-z]+)_(.+)$/.exec(localStorage.key(i)); if (m && LS.get(m[0], {}).sale) l.push([m[1], m[2]]); } } catch (_) { /* mémoire bloquée */ } return l; };
+  const autre = (col, cid) => LS.get(`ml_a_${col}_${cid}`, null);
+  /** Échange la version affichée et celle mise de côté lors d'un conflit. */
+  function reprendreAutre(col, cid) { const a = autre(col, cid); if (!a) return; const moi = lire(col, cid); LS.set(`ml_a_${col}_${cid}`, { contenu: moi }); ecrire(col, cid, a.contenu); annoncer("document"); }
+
+  /* ---------- Synchronisation ---------- */
+  let etat = "", enCours = null, minuterie = null;
+  function planifier(ms = 1500) { if (!session()) return; clearTimeout(minuterie); minuterie = setTimeout(sync, ms); }
+  function sync() { return enCours || (enCours = faire().finally(() => { enCours = null; dessiner(); })); }
+  async function faire() {
+    await lireSuivi();
+    if (!session()) { etat = ""; annoncer("fiches"); return; }
+    etat = "sync"; dessiner();
+    let change = false;
+    try {
+      const lignes = [];
+      for (let n = 0; ; n += 500) {
+        const l = await api(`/rest/v1/records?select=col,id,data,maj,deleted&col=in.(${[...FICHES, ...DOCS]})&order=col.asc,id.asc&limit=500&offset=${n}`);
+        lignes.push(...l); if (l.length < 500) break;
+      }
+      for (const c of FICHES) LS.set("ml_f_" + c, lignes.filter(x => x.col === c).map(x => x.deleted || !x.data ? { id: x.id, maj: +x.maj, supprime: true } : { ...x.data, maj: +x.maj }));
+      const distant = new Map(lignes.filter(x => DOCS.includes(x.col)).map(x => [x.col + "|" + x.id, x]));
+      for (const x of distant.values()) {
+        const d = brut(x.col, x.id), maj = +x.maj, contenu = x.deleted || !x.data ? null : x.data.contenu ?? null;
+        if (d && maj <= (d.base || 0)) continue;                       // rien de neuf en ligne
+        if (d && d.sale && stable(d.contenu) !== stable(contenu)) {    // modifié aux deux endroits : la plus récente gagne, l'autre est gardée
+          if (d.maj > maj) { LS.set(`ml_a_${x.col}_${x.id}`, { contenu }); LS.set(cleDoc(x.col, x.id), { ...d, base: maj }); change = true; continue; }
+          LS.set(`ml_a_${x.col}_${x.id}`, { contenu: d.contenu });
+        }
+        LS.set(cleDoc(x.col, x.id), { contenu, maj, base: maj, sale: false }); change = true;
+      }
+      const file = enAttente().filter(([c]) => DOCS.includes(c));
+      if (file.length) {
+        const envoi = file.map(([col, id]) => ({ col, id, d: brut(col, id) }));
+        await api("/rest/v1/rpc/pousser", { method: "POST", body: JSON.stringify({ lignes: envoi.map(({ col, id, d }) => ({ col, id, maj: d.maj, deleted: false, data: { id, cid: id, maj: d.maj, contenu: d.contenu } })) }) });
+        for (const { col, id, d } of envoi) { const n = brut(col, id); LS.set(cleDoc(col, id), { ...n, base: d.maj, sale: n.maj !== d.maj }); }
+      }
+      etat = "ok";
+      if (enAttente().length) planifier(300);
+    } catch (e) { etat = e.code === "auth" ? "auth" : "attente"; if (!e.code) console.error(e); if (session()) planifier(30000); }
+    annoncer("fiches"); if (change) annoncer("document");
+  }
+
+  /* ---------- Bandeau commun ---------- */
+  let hote = null, accueil = "", proposition = null;
+  const TEXTES = { ok: "Synchronisé", sync: "Synchronisation…", attente: "En attente de réseau", auth: "Connexion expirée" };
+  const statut = () => !session() ? (etat === "auth" ? TEXTES.auth : "Non connecté") : etat === "ok" && enAttente().length ? TEXTES.sync : TEXTES[etat] || "";
+  function barre(el, urlAccueil) {
+    hote = el; accueil = urlAccueil; el.className = "mld";
+    el.addEventListener("change", ev => { if (ev.target.matches("select")) choisir(ev.target.value); });
+    el.addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; if (b.dataset.x === "oui" && proposition) { const f = proposition.f; proposition = null; f(); dessiner(); } });
+    dessiner();
+  }
+  function dessiner() {
+    if (!hote) return;
+    const c = chantier(), l = chantiers();
+    if (c && c.inconnu) l.unshift(c);
+    const html = `<div class="mld-l"><a href="${accueil}" aria-label="Accueil de l'ERP">‹ Accueil</a>
+      <select aria-label="Chantier">${`<option value="">Sans chantier</option>` + l.map(x => `<option value="${esc(x.id)}"${c && x.id === c.id ? " selected" : ""}>${esc(x.nom)}</option>`).join("")}</select>
+      <span class="mld-e" data-e="${!session() ? "non" : etat}" title="${statut()}"><i></i><span>${statut()}</span></span></div>
+      ${proposition ? `<div class="mld-p"><span>${esc(proposition.t)}</span><button type="button" data-x="oui">${esc(proposition.b)}</button></div>` : ""}`;
+    if (hote.dataset.h === html) return;
+    if (document.activeElement && document.activeElement.matches(".mld select")) return; // liste ouverte : on attend
+    hote.innerHTML = html; hote.dataset.h = html;
+  }
+  /** Affiche une proposition dans le bandeau : texte, bouton, action. Sans argument : l'enlève. */
+  function proposer(t, b, f) { proposition = t ? { t, b, f } : null; dessiner(); }
+
+  function demarrer() {
+    addEventListener("online", () => planifier(200));
+    addEventListener("pageshow", ev => { if (ev.persisted) { annoncer("chantier"); planifier(0); } });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") planifier(200); });
+    addEventListener("storage", ev => { if (ev.key === "ml_chantier") { annoncer("chantier"); dessiner(); } else if (/^ml_d_/.test(ev.key || "")) { annoncer("document"); dessiner(); } });
+    return sync();
+  }
+  return { LS, esc, session, demanderLien, validerLien, deconnecter() { LS.set("sb_sess", null); etat = ""; annoncer("fiches"); dessiner(); },
+    chantiers, chantier, choisi, choisir, fiches, lire, ecrire, autre, reprendreAutre, sync, statut, barre, proposer, demarrer, quand: f => ecouteurs.push(f) };
+})();
+/*FIN-DOSSIER-JS*/
 const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('fr-BE',{minimumFractionDigits:0,maximumFractionDigits:d}):'—';
 const C=Math.ceil, sacs=(kg,s=25)=>C(kg/s-1e-9);
 // Panneaux nécessaires en tenant compte de la géométrie et du recouvrement
@@ -371,6 +585,21 @@ const GD={taux:55,ouv:1,hj:8,tva:6};
 const eur=v=>Number.isFinite(v)?v.toLocaleString('fr-BE',{minimumFractionDigits:2,maximumFractionDigits:2})+" €":"—";
 const store={get(k,d){try{const s=localStorage.getItem(k);return s?JSON.parse(s):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let vals=store.get("mlc-vals",{}), metre=store.get("mlc-metre",[]), cur=store.get("mlc-cur","dalle");
+// Métré et encadrement : un jeu par chantier, dans le dossier commun de l'ERP. Sans chantier : mémoire de l'appareil, comme avant.
+let enc=vals._e??{}, cid="";
+function gardeProjet(){
+  if(cid){const T=totaux();return MLD.ecrire("metres",cid,metre.length||Object.keys(enc).length?{lignes:metre,enc,resume:{lignes:metre.length,heures:T.TH,htva:T.TE}}:null)}
+  store.set("mlc-metre",metre);vals._e=enc;store.set("mlc-vals",vals);
+}
+function ouvreProjet(){
+  cid=MLD.choisi();
+  if(cid){const d=MLD.lire("metres",cid);metre=Array.isArray(d?.lignes)?d.lignes:[];enc={...(d?.enc??{})}}
+  else{metre=store.get("mlc-metre",[]);enc=store.get("mlc-vals",{})._e??{}}
+  drawEnc();drawMetre();
+  const libre=cid?store.get("mlc-metre",[]):[];
+  if(libre.length)MLD.proposer(`${libre.length} ligne${libre.length>1?"s":""} de métré sans chantier.`,"Mettre dans ce chantier",()=>{metre=[...metre,...libre];store.set("mlc-metre",[]);gardeProjet();drawMetre();toast("Lignes ajoutées au chantier.")});
+  else MLD.proposer();
+}
 if(!M[cur])cur="dalle";
 const nav=document.getElementById("nav"),main=document.getElementById("main");
 order.forEach(k=>{const b=document.createElement("button");b.textContent=M[k].name;b.dataset.k=k;b.onclick=()=>{cur=k;store.set("mlc-cur",k);render()};nav.appendChild(b)});
@@ -417,7 +646,7 @@ function render(){
   document.getElementById("reset").onclick=()=>{delete vals[cur];store.set("mlc-vals",vals);render()};
   document.getElementById("add").onclick=()=>{if(!last)return;last.rows.forEach(r=>metre.push({src:source(cur),lab:r[0],q:r[1],u:r[2],n:r[3],eur:0}));
     metre.push({src:source(cur),lab:"Main-d'œuvre",q:last.mo.h,u:"h",n:eur(last.mo.c)+" HTVA",eur:last.mo.c});
-    store.set("mlc-metre",metre);drawMetre();toast((last.rows.length+1)+" lignes ajoutées au métré")};
+    gardeProjet();drawMetre();toast((last.rows.length+1)+" lignes ajoutées au métré")};
   results();
 }
 function results(){
@@ -427,7 +656,7 @@ function results(){
   const row=x=>`<tr class="${x[4]?"key":""}"><td>${x[0]}</td><td class="q">${x[5]?x[1]:fmt(x[1])}</td><td>${x[2]}</td><td class="n">${x[3]}</td></tr>`;
   const mo=[["Base de calcul",base,unite(cur),""],["Heures de travail",h,"h",fmt(base)+" × "+fmt(v.rd)+" h + "+fmt(v.fo)+" h de forfait",1],["Durée",h/(g.ouv*g.hj),"jours",fmt(g.ouv,0)+" ouvrier(s) × "+fmt(g.hj)+" h/jour"],["Coût HTVA",eur(c),"",fmt(h)+" h × "+eur(g.taux)+"/h",1,1],["TVA "+fmt(g.tva)+" %",eur(c*g.tva/100),"","",0,1],["Coût TVAC",eur(c*(1+g.tva/100)),"","",1,1]];
   const head='<thead><tr><th>Poste</th><th style="text-align:right">Quantité</th><th>Unité</th><th>Détail</th></tr></thead>';
-  el.innerHTML=`<h3>Matériaux</h3><div class="tbl"><table>${head}<tbody>${r.rows.map(row).join("")}</tbody></table></div>${r.note?`<p class="note">${r.note}</p>`:""}${r.lien?`<div class="actions"><a class="btn ghost" href="${r.lien.h}" target="_blank" rel="noopener">${r.lien.t}</a></div>`:""}
+  el.innerHTML=`<h3>Matériaux</h3><div class="tbl"><table>${head}<tbody>${r.rows.map(row).join("")}</tbody></table></div>${r.note?`<p class="note">${r.note}</p>`:""}${r.lien?`<div class="actions"><a class="btn ghost" href="${r.lien.h}" ${matchMedia("(display-mode:standalone)").matches||navigator.standalone?"":'target="_blank" rel="noopener"'}>${r.lien.t}</a></div>`:""}
   <h3 style="margin-top:18px">Main-d'œuvre</h3><div class="tbl"><table>${head}<tbody>${mo.map(row).join("")}</tbody></table></div>`;
 }
 // Encadrement du projet : heures par jour de chantier × jours × taux
@@ -435,7 +664,7 @@ const ED={j:NaN,ch:0,ct:60,gh:0,gt:70,ah:0,at:75};
 const EF=[["j","Jours de chantier","j"],["ch","Chef de chantier","h/jour"],["ct","Taux chef HTVA","€/h"],["gh","Gestionnaire","h/jour"],["gt","Taux gestionnaire HTVA","€/h"],["ah","Architecte d'intérieur","h total"],["at","Taux architecte HTVA","€/h"]];
 const heures=()=>metre.filter(r=>r.u==="h").reduce((a,r)=>a+r.q,0);
 function getE(){
-  const d={};for(const k in ED)d[k]=vals._e?.[k]??ED[k];
+  const d={};for(const k in ED)d[k]=enc[k]??ED[k];
   const g=getG(),z=x=>num(x)&&x>0?x:0,j=num(d.j)?z(d.j):(g.ouv>0&&g.hj>0?C(heures()/(g.ouv*g.hj)-1e-9):0);
   const role=(lab,h,t)=>({lab,q:z(h)*j,eur:z(h)*j*z(t),n:fmt(z(h))+" h/jour × "+fmt(j)+" j à "+eur(z(t))+"/h",on:z(h)>0});
   return {...d,jours:j,roles:[role("Chef de chantier",d.ch,d.ct),role("Gestionnaire de chantier",d.gh,d.gt),{lab:"Architecte d'intérieur",q:z(d.ah),eur:z(d.ah)*z(d.at),n:fmt(z(d.ah))+" h à "+eur(z(d.at))+"/h",on:z(d.ah)>0}].filter(r=>r.on)};
@@ -443,12 +672,13 @@ function getE(){
 function drawEnc(){
   const d=getE(),el=document.getElementById("encf");
   el.innerHTML=EF.map(([id,lab,u])=>`<label for="e-${id}">${lab}<span class="inp"><input id="e-${id}" data-id="${id}" inputmode="decimal"${id==="j"?' placeholder="auto"':""} value="${num(d[id])?String(d[id]).replace(".",","):""}"><span>${u}</span></span></label>`).join("");
-  el.querySelectorAll("input").forEach(i=>i.addEventListener("input",()=>{(vals._e??={})[i.dataset.id]=parseFloat(i.value.replace(",","."));store.set("mlc-vals",vals);drawMetre()}));
+  el.querySelectorAll("input").forEach(i=>i.addEventListener("input",()=>{const x=parseFloat(i.value.replace(",","."));if(num(x))enc[i.dataset.id]=x;else delete enc[i.dataset.id];gardeProjet();drawMetre()}));
 }
+function totaux(){const R=getE().roles;return {TH:R.reduce((a,r)=>a+r.q,heures()),TE:R.reduce((a,r)=>a+r.eur,metre.reduce((a,r)=>a+(r.eur||0),0))}}
 function drawMetre(){
   const el=document.getElementById("metre"),tot=document.getElementById("total"),g=getG(),R=getE().roles;
   el.innerHTML=metre.length?metre.map((r,i)=>`<div class="mrow">${r.src!==metre[i-1]?.src?`<span class="src">${r.src}</span>`:""}<span>${r.lab}</span><span class="qq">${fmt(r.q)} ${r.u}</span><button aria-label="Retirer ${r.lab}" data-i="${i}">✕</button></div>`).join(""):'<p class="empty">Aucune ligne. Faites un calcul puis « Ajouter au métré » pour constituer la liste de commande et le temps de travail.</p>';
-  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{metre.splice(+b.dataset.i,1);store.set("mlc-metre",metre);drawMetre()});
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{metre.splice(+b.dataset.i,1);gardeProjet();drawMetre()});
   if(!metre.length&&!R.length){tot.innerHTML="";return}
   const E=metre.reduce((a,r)=>a+(r.eur||0),0),H=heures(),TE=R.reduce((a,r)=>a+r.eur,E),TH=R.reduce((a,r)=>a+r.q,H),t=num(g.tva)?g.tva:0;
   const li=(lab,h,e)=>`<div><span>${lab} (${fmt(h)} h)</span><b>${eur(e)}</b></div>`;
@@ -465,8 +695,11 @@ document.getElementById("copy").onclick=()=>{
 };
 document.getElementById("clear").onclick=()=>{if(metre.length||getE().roles.length)document.getElementById("confirm").hidden=false};
 document.getElementById("no").onclick=()=>document.getElementById("confirm").hidden=true;
-document.getElementById("yes").onclick=()=>{metre=[];store.set("mlc-metre",metre);if(vals._e){["j","ch","gh","ah"].forEach(k=>delete vals._e[k]);store.set("mlc-vals",vals)}drawEnc();drawMetre();document.getElementById("confirm").hidden=true;toast("Métré vidé.")};
-render();drawEnc();drawMetre();
+document.getElementById("yes").onclick=()=>{metre=[];["j","ch","gh","ah"].forEach(k=>delete enc[k]);if(cid&&!Object.keys(enc).length)enc={};gardeProjet();drawEnc();drawMetre();document.getElementById("confirm").hidden=true;toast("Métré vidé.")};
+MLD.barre(document.getElementById("mld"),"../suivi-chantier-mldesignconstruct/erp/");
+render();ouvreProjet();
+MLD.quand(q=>{if(q==="chantier"||q==="document")ouvreProjet()});
+MLD.demarrer();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 
