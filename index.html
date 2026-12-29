@@ -71,6 +71,7 @@ tr.key td{background:var(--accent-soft)}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .btn{cursor:pointer;font:600 .85rem var(--f-body);padding:8px 14px;border:1px solid var(--accent);background:var(--accent);color:var(--surface)}
 .btn.ghost{background:transparent;color:var(--accent)}
+a.btn{display:inline-block;text-decoration:none}
 .btn.danger{border-color:var(--warn);color:var(--warn);background:transparent}
 aside .panel{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
 aside h2{font-size:1.3rem}
@@ -250,7 +251,10 @@ isolation:{name:"Isolation",lead:"Panneaux isolants pour mur, sol ou toiture, av
  p:[["n","Nombre de couches",1,""],["la","Lambda (indicatif)",0.022,"W/mK"],["a","Panneau : longueur",120,"cm"],["b","Panneau : largeur",60,"cm"],["m","Marge de chute",8,"%"],["pv","Marge pare-vapeur",15,"%"]],
  td:t=>({la:t.la,a:t.a,b:t.b}),
  c(v,t){const S=Math.max(0,v.L*v.l-v.o),Si=S*v.n*(1+v.m/100);
-  return {S,moBase:S*v.n,rows:[["Surface nette",S,"m²",""],["Isolant à commander",Si,"m²",fmt(v.n)+" couche(s), chute incluse",1],["Panneaux",C(Si/(v.a*v.b/1e4)-1e-9),"u",fmt(v.a)+" × "+fmt(v.b)+" cm",1],["Volume d'isolant",Si*v.e/100,"m³",""],["Résistance thermique R",v.e/100*v.n/v.la,"m²K/W","isolant seul"],["Pare-vapeur",S*(1+v.pv/100),"m²","si prévu, recouvrements inclus"]],
+  // Lien vers l'appli Calcul thermique, avec l'isolant déjà rempli (épaisseur totale en cm)
+  const vg=x=>String(+x.toFixed(4)).replace(".",","),ok=v.e>0&&v.n>0&&v.la>0;
+  const lien=ok?{t:"Calculer le U de la paroi",h:"https://4procodesign-web.github.io/calcul-thermique/#"+new URLSearchParams({isolant:t.n,ep:vg(v.e*v.n),lambda:vg(v.la)})}:null;
+  return {S,lien,moBase:S*v.n,rows:[["Surface nette",S,"m²",""],["Isolant à commander",Si,"m²",fmt(v.n)+" couche(s), chute incluse",1],["Panneaux",C(Si/(v.a*v.b/1e4)-1e-9),"u",fmt(v.a)+" × "+fmt(v.b)+" cm",1],["Volume d'isolant",Si*v.e/100,"m³",""],["Résistance thermique R",v.e/100*v.n/v.la,"m²K/W","isolant seul"],["Pare-vapeur",S*(1+v.pv/100),"m²","si prévu, recouvrements inclus"]],
   note:"Lambda et format varient selon la marque : reprenez ceux de la fiche technique, surtout pour un dossier PEB."}}},
 portes:{name:"Portes",lead:"Fourniture et pose de portes : vantail, bâti, quincaillerie et fixation.",
  s:[["ty","Type de porte",[{n:"Battante simple",ch:3,h:2.5},{n:"Battante double",ch:6,h:3.5},{n:"Coulissante en applique",ra:1,h:3},{n:"Coulissante à galandage",ra:1,ga:1,h:6},{n:"Coupe-feu EI 30",ch:4,cf:1,h:4},{n:"Porte d'entrée",ch:4,ext:1,h:6}]],
@@ -423,7 +427,7 @@ function results(){
   const row=x=>`<tr class="${x[4]?"key":""}"><td>${x[0]}</td><td class="q">${x[5]?x[1]:fmt(x[1])}</td><td>${x[2]}</td><td class="n">${x[3]}</td></tr>`;
   const mo=[["Base de calcul",base,unite(cur),""],["Heures de travail",h,"h",fmt(base)+" × "+fmt(v.rd)+" h + "+fmt(v.fo)+" h de forfait",1],["Durée",h/(g.ouv*g.hj),"jours",fmt(g.ouv,0)+" ouvrier(s) × "+fmt(g.hj)+" h/jour"],["Coût HTVA",eur(c),"",fmt(h)+" h × "+eur(g.taux)+"/h",1,1],["TVA "+fmt(g.tva)+" %",eur(c*g.tva/100),"","",0,1],["Coût TVAC",eur(c*(1+g.tva/100)),"","",1,1]];
   const head='<thead><tr><th>Poste</th><th style="text-align:right">Quantité</th><th>Unité</th><th>Détail</th></tr></thead>';
-  el.innerHTML=`<h3>Matériaux</h3><div class="tbl"><table>${head}<tbody>${r.rows.map(row).join("")}</tbody></table></div>${r.note?`<p class="note">${r.note}</p>`:""}
+  el.innerHTML=`<h3>Matériaux</h3><div class="tbl"><table>${head}<tbody>${r.rows.map(row).join("")}</tbody></table></div>${r.note?`<p class="note">${r.note}</p>`:""}${r.lien?`<div class="actions"><a class="btn ghost" href="${r.lien.h}" target="_blank" rel="noopener">${r.lien.t}</a></div>`:""}
   <h3 style="margin-top:18px">Main-d'œuvre</h3><div class="tbl"><table>${head}<tbody>${mo.map(row).join("")}</tbody></table></div>`;
 }
 // Encadrement du projet : heures par jour de chantier × jours × taux
